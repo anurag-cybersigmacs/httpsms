@@ -60,6 +60,7 @@ function goToPricing() {
             </NuxtLink>
             <v-spacer />
             <v-btn
+              v-if="appStore.billingEnabled"
               v-show="lgAndUp"
               size="large"
               variant="text"
@@ -192,7 +193,7 @@ function goToPricing() {
           <v-col cols="12" md="3">
             <h2 class="text-headline-small mb-2">Resources</h2>
             <ul style="list-style: none" class="pa-0">
-              <li class="mb-2">
+              <li v-if="appStore.billingEnabled" class="mb-2">
                 <a
                   class="text-white text-decoration-none footer-link"
                   style="cursor: pointer"
@@ -202,7 +203,7 @@ function goToPricing() {
                   <v-icon size="small" :icon="mdiCreditCardOutline" />
                 </a>
               </li>
-              <li class="mb-2">
+              <li v-if="appStore.billingEnabled" class="mb-2">
                 <a
                   href="https://httpsms.lemonsqueezy.com/affiliates"
                   class="text-white text-decoration-none footer-link"

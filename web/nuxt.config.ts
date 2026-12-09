@@ -123,6 +123,9 @@ export default defineNuxtConfig({
       appDownloadUrl:
         process.env.APP_DOWNLOAD_URL || 'https://apk.httpsms.com/HttpSms.apk',
       appEnv: process.env.APP_ENV || 'production',
+      // Show pricing, billing and upgrade prompts. Off by default for self-hosted
+      // deployments, matching ENTITLEMENT_ENABLED=false (no limits) on the API.
+      billingEnabled: process.env.BILLING_ENABLED === 'true',
       checkoutUrl: process.env.CHECKOUT_URL || '',
       enterpriseCheckoutUrl: process.env.ENTERPRISE_CHECKOUT_URL || '',
       cloudflareTurnstileSiteKey:
@@ -163,12 +166,16 @@ export default defineNuxtConfig({
       title: 'Convert your android phone into an SMS gateway - httpSMS',
       htmlAttrs: { lang: 'en' },
       script: [
-        { src: '/integrations.js', async: true, defer: true },
-        {
-          src: 'https://lmsqueezy.com/affiliate.js',
-          async: true,
-          defer: true,
-        },
+        ...(process.env.BILLING_ENABLED === 'true'
+          ? [
+              { src: '/integrations.js', async: true, defer: true },
+              {
+                src: 'https://lmsqueezy.com/affiliate.js',
+                async: true,
+                defer: true,
+              },
+            ]
+          : []),
         {
           src: 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit',
         },

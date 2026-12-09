@@ -22,7 +22,7 @@ type SubscriptionPayment =
   ResponsesUserSubscriptionPaymentsResponse['data'][number]
 
 definePageMeta({
-  middleware: ['auth'],
+  middleware: ['billing-enabled', 'auth'],
 })
 
 useHead({

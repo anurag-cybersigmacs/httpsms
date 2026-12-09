@@ -25,9 +25,12 @@ type BillingService struct {
 	mailer                 emails.Mailer
 	userRepository         repositories.UserRepository
 	billingUsageRepository repositories.BillingUsageRepository
+	limitsEnabled          bool
 }
 
-// NewBillingService creates a new BillingService
+// NewBillingService creates a new BillingService.
+// When limitsEnabled is false (ENTITLEMENT_ENABLED is not "true", the self-hosted default),
+// users can send and receive unlimited messages and no usage limit emails are sent.
 func NewBillingService(
 	logger telemetry.Logger,
 	tracer telemetry.Tracer,
@@ -36,6 +39,7 @@ func NewBillingService(
 	emailFactory emails.UserEmailFactory,
 	usageRepository repositories.BillingUsageRepository,
 	userRepository repositories.UserRepository,
+	limitsEnabled bool,
 ) (s *BillingService) {
 	return &BillingService{
 		logger:                 logger.WithService(fmt.Sprintf("%T", s)),
@@ -45,11 +49,16 @@ func NewBillingService(
 		mailer:                 mailer,
 		userRepository:         userRepository,
 		billingUsageRepository: usageRepository,
+		limitsEnabled:          limitsEnabled,
 	}
 }
 
 // IsEntitledWithCount checks if a user can send or receive and SMS message
 func (service *BillingService) IsEntitledWithCount(ctx context.Context, userID entities.UserID, count uint) *string {
+	if !service.limitsEnabled {
+		return nil
+	}
+
 	ctx, span, ctxLogger := service.tracer.StartWithLogger(ctx, service.logger)
 	defer span.End()
 
@@ -179,6 +188,10 @@ func (service *BillingService) DeleteAllForUser(ctx context.Context, userID enti
 }
 
 func (service *BillingService) sendUsageAlert(ctx context.Context, userID entities.UserID) {
+	if !service.limitsEnabled {
+		return
+	}
+
 	ctx, span, ctxLogger := service.tracer.StartWithLogger(ctx, service.logger)
 	defer span.End()
 

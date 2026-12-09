@@ -31,6 +31,9 @@ export const useAppStore = defineStore('app', () => {
 
   const isLocal = computed(() => config.public.appEnv === 'local')
 
+  // False on self-hosted deployments: pricing, billing and upgrade prompts are hidden.
+  const billingEnabled = computed(() => config.public.billingEnabled === true)
+
   function setPolling(value: boolean) {
     polling.value = value
   }
@@ -39,6 +42,7 @@ export const useAppStore = defineStore('app', () => {
     polling,
     appData,
     isLocal,
+    billingEnabled,
     setPolling,
   }
 })

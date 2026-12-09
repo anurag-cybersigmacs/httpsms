@@ -3,6 +3,7 @@ import { mdiChevronRight, mdiClose } from '@mdi/js'
 import { BLACK_FRIDAY_END, isBlackFridayEligible } from '~/utils/black-friday'
 
 const route = useRoute()
+const appStore = useAppStore()
 const authStore = useAuthStore()
 const promotion = useBlackFridayStore()
 const dismissed = useCookie<boolean>('httpsms_bf2026_dismissed', {
@@ -13,6 +14,7 @@ const dismissed = useCookie<boolean>('httpsms_bf2026_dismissed', {
 })
 const visible = computed(
   () =>
+    appStore.billingEnabled &&
     !dismissed.value &&
     promotion.active &&
     isBlackFridayEligible(

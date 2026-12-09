@@ -1004,6 +1004,7 @@ func (container *Container) BillingService() (service *services.BillingService) 
 		container.UserEmailFactory(),
 		container.BillingUsageRepository(),
 		container.UserRepository(),
+		os.Getenv("ENTITLEMENT_ENABLED") == "true",
 	)
 }
 

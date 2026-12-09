@@ -43,6 +43,7 @@ useSeoMeta({
 })
 
 const config = useRuntimeConfig()
+const appStore = useAppStore()
 const { lgAndUp, mdAndUp, mdAndDown, md, smAndDown, xl } = useVDisplay()
 
 const selectedTab = ref('javascript')
@@ -706,7 +707,7 @@ Console.WriteLine(await response.Content.ReadAsStringAsync());</code></pre>
     </VContainer>
 
     <!-- Pricing Section -->
-    <VSheet class="mt-16 pb-16">
+    <VSheet v-if="appStore.billingEnabled" class="mt-16 pb-16">
       <VContainer>
         <VRow>
           <VCol md="6" offset-md="3">
@@ -1138,7 +1139,12 @@ Console.WriteLine(await response.Content.ReadAsStringAsync());</code></pre>
                 </template>
               </VExpansionPanelTitle>
               <VExpansionPanelText>
-                <p class="mt-4">
+                <p v-if="!appStore.billingEnabled" class="mt-4">
+                  Yes. There is no monthly message limit. The only limits are
+                  the SMS allowance of your mobile plan and how fast your
+                  Android phone can send messages.
+                </p>
+                <p v-else class="mt-4">
                   We do have packages that allow up to 200,000 SMS messages per
                   month but you can
                   <a href="mailto:arnold@httpsms.com">send us an email</a> if
