@@ -18,6 +18,11 @@ class LogzTree(val context: Context): Timber.DebugTree() {
     private val client = OkHttpClient()
 
     override fun log(priority: Int, tag: String?, message: String, t: Throwable?) {
+        // Debug logs are only shipped when httpsms.axiomToken is set in gradle.properties.
+        if (BuildConfig.AXIOM_TOKEN.isEmpty()) {
+            return
+        }
+
         val formatter: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'")
         val logEntry = LogEntry(
             BuildConfig.APPLICATION_ID,
@@ -37,10 +42,10 @@ class LogzTree(val context: Context): Timber.DebugTree() {
 
         val body = Klaxon().toJsonString(listOf(logEntry)).toRequestBody("application/json".toMediaType())
         val request: Request = Request.Builder()
-            .url("https://api.axiom.co/v1/datasets/production/ingest")
+            .url("https://api.axiom.co/v1/datasets/${BuildConfig.AXIOM_DATASET}/ingest")
             .post(body)
             .header("Content-Type", "application/json")
-            .header("Authorization", "Bearer xaat-2a2e0b73-3702-4971-a80f-be3956934950")
+            .header("Authorization", "Bearer ${BuildConfig.AXIOM_TOKEN}")
             .build()
 
         Thread {

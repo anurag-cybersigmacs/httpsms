@@ -298,7 +298,7 @@ object Settings {
     }
 
     fun getServerUrlOrDefault(context:Context): URI {
-        val urlString = getServerUrl(context) ?: "https://api.httpsms.com"
+        val urlString = getServerUrl(context) ?: context.getString(R.string.default_server_url)
         return URI(urlString)
     }
 

@@ -41,6 +41,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.httpsms.BuildConfig
 import com.httpsms.R
 import com.httpsms.ui.theme.Blue500
 import com.httpsms.ui.theme.Pink500
@@ -72,14 +73,15 @@ fun LoginScreen(
         Spacer(modifier = Modifier.height(32.dp))
 
         val annotatedString = buildAnnotatedString {
-            val text = stringResource(id = R.string.get_your_api_key)
-            val linkText = "httpsms.com/settings"
+            val settingsUrl = "${BuildConfig.WEB_URL}/settings"
+            val linkText = settingsUrl.removePrefix("https://").removePrefix("http://")
+            val text = stringResource(id = R.string.get_your_api_key, linkText)
             val startIndex = text.indexOf(linkText)
 
             if (startIndex >= 0) {
                 append(text.substring(0, startIndex))
 
-                pushStringAnnotation(tag = "URL", annotation = "https://httpsms.com/settings")
+                pushStringAnnotation(tag = "URL", annotation = settingsUrl)
                 withStyle(style = SpanStyle(color = Blue500, fontWeight = FontWeight.Bold)) {
                     append(linkText)
                 }

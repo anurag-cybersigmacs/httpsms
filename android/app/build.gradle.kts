@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("com.google.gms.google-services")
@@ -9,6 +11,31 @@ val gitHash = providers.exec {
     commandLine("git", "rev-parse", "--short", "HEAD")
 }.standardOutput.asText.map { it.trim() }
 
+// The commit count only goes up, so every new build can be installed over the previous one.
+val gitCommitCount = providers.exec {
+    commandLine("git", "rev-list", "--count", "HEAD")
+}.standardOutput.asText.map { it.trim() }
+
+// Self-hosting settings, set in gradle.properties or with -P on the command line.
+// The defaults match the hosted httpsms.com service.
+val httpsmsServerUrl = providers.gradleProperty("httpsms.serverUrl").getOrElse("https://api.httpsms.com").trimEnd('/')
+val httpsmsWebUrl = providers.gradleProperty("httpsms.webUrl").getOrElse("https://httpsms.com").trimEnd('/')
+// Crash reports and debug logs are only sent when you set your own Sentry DSN or Axiom token.
+val sentryDsn = providers.gradleProperty("httpsms.sentryDsn").getOrElse("").trim()
+val axiomToken = providers.gradleProperty("httpsms.axiomToken").getOrElse("").trim()
+val axiomDataset = providers.gradleProperty("httpsms.axiomDataset").getOrElse("production").trim()
+
+fun javaString(value: String) = "\"" + value.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
+
+// Release signing is read from android/keystore.properties (never committed). Without it the
+// release APK is left unsigned.
+val keystoreProperties = Properties().apply {
+    val file = rootProject.file("keystore.properties")
+    if (file.exists()) {
+        file.inputStream().use { load(it) }
+    }
+}
+
 android {
     compileSdk = 37
 
@@ -16,9 +43,28 @@ android {
         applicationId = "com.httpsms"
         minSdk = 28
         targetSdk = 37
-        versionCode = 1
+        versionCode = gitCommitCount.getOrElse("1").toIntOrNull() ?: 1
         versionName = gitHash.getOrElse("unknown")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        resValue("string", "default_server_url", httpsmsServerUrl)
+        resValue("string", "login_server_url_hint", "e.g $httpsmsServerUrl")
+        buildConfigField("String", "WEB_URL", javaString(httpsmsWebUrl))
+        buildConfigField("String", "AXIOM_TOKEN", javaString(axiomToken))
+        buildConfigField("String", "AXIOM_DATASET", javaString(axiomDataset))
+        manifestPlaceholders["sentryDsn"] = sentryDsn
+        manifestPlaceholders["sentryEnabled"] = sentryDsn.isNotEmpty().toString()
+    }
+
+    signingConfigs {
+        if (keystoreProperties.isNotEmpty()) {
+            create("release") {
+                storeFile = file(keystoreProperties.getProperty("storeFile"))
+                storePassword = keystoreProperties.getProperty("storePassword")
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                keyPassword = keystoreProperties.getProperty("keyPassword")
+            }
+        }
     }
 
     buildTypes {
@@ -29,6 +75,9 @@ android {
             manifestPlaceholders["sentryEnvironment"] = "production"
             isMinifyEnabled = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            if (keystoreProperties.isNotEmpty()) {
+                signingConfig = signingConfigs.getByName("release")
+            }
         }
     }
     compileOptions {
@@ -40,6 +89,16 @@ android {
     buildFeatures {
         buildConfig = true
         compose = true
+    }
+}
+
+// The plugin still provides the Sentry SDK, but nothing is sent to Sentry unless httpsms.sentryDsn is set.
+sentry {
+    telemetry.set(false)
+    includeDependenciesReport.set(false)
+    autoUploadProguardMapping.set(false)
+    tracingInstrumentation {
+        enabled.set(false)
     }
 }
 
