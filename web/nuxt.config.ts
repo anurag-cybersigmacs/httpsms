@@ -1,4 +1,11 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
+// Public URL and name of this deployment.
+const siteUrl = (process.env.APP_URL || 'https://sms.cybersigmacs.com').replace(
+  /\/+$/,
+  '',
+)
+const siteName = process.env.APP_NAME || 'SigmaMsg'
+
 export default defineNuxtConfig({
   compatibilityDate: '2025-01-01',
 
@@ -32,8 +39,8 @@ export default defineNuxtConfig({
   ],
 
   site: {
-    url: process.env.APP_URL || 'https://httpsms.com',
-    name: process.env.APP_NAME || 'httpSMS',
+    url: siteUrl,
+    name: siteName,
     description:
       'Turn your Android phone into an SMS gateway. Send and receive text messages worldwide with a simple HTTP API — no SMS provider or short code required.',
     defaultLocale: 'en',
@@ -123,15 +130,18 @@ export default defineNuxtConfig({
     public: {
       apiBaseUrl: process.env.API_BASE_URL || 'http://localhost:8000',
       clientVersion: process.env.GITHUB_RUN_ID || 'dev',
-      appUrl: process.env.APP_URL || 'https://httpsms.com',
-      appName: process.env.APP_NAME || 'HTTP SMS',
+      appUrl: siteUrl,
+      appName: siteName,
+      // Where visitors can get the source code (required by the AGPL-3.0).
       appGithubUrl:
-        process.env.APP_GITHUB_URL || 'https://github.com/NdoleStudio/httpsms',
-      appDocumentationUrl:
-        process.env.APP_DOCUMENTATION_URL || 'https://docs.httpsms.com',
+        process.env.APP_GITHUB_URL ||
+        'https://github.com/anurag-cybersigmacs/httpsms',
       appDownloadUrl:
-        process.env.APP_DOWNLOAD_URL || 'https://apk.httpsms.com/HttpSms.apk',
+        process.env.APP_DOWNLOAD_URL || `${siteUrl}/downloads/SigmaMsg.apk`,
       appEnv: process.env.APP_ENV || 'production',
+      // Client ID of your own Discord bot. The Discord integration is hidden
+      // when this is empty.
+      discordClientId: process.env.DISCORD_CLIENT_ID || '',
       // Show pricing, billing and upgrade prompts. Off by default for self-hosted
       // deployments, matching ENTITLEMENT_ENABLED=false (no limits) on the API.
       billingEnabled: process.env.BILLING_ENABLED === 'true',
@@ -172,19 +182,9 @@ export default defineNuxtConfig({
   app: {
     head: {
       titleTemplate: '%s',
-      title: 'Convert your android phone into an SMS gateway - httpSMS',
+      title: `${siteName}: turn your Android phone into an SMS gateway`,
       htmlAttrs: { lang: 'en' },
       script: [
-        ...(process.env.BILLING_ENABLED === 'true'
-          ? [
-              { src: '/integrations.js', async: true, defer: true },
-              {
-                src: 'https://lmsqueezy.com/affiliate.js',
-                async: true,
-                defer: true,
-              },
-            ]
-          : []),
         // Captcha for message search, only when a Turnstile site key is configured.
         ...(process.env.CLOUDFLARE_TURNSTILE_SITE_KEY
           ? [
@@ -203,11 +203,10 @@ export default defineNuxtConfig({
             'Use your android phone to send and receive SMS messages using a simple HTTP API.',
         },
         { name: 'format-detection', content: 'telephone=no' },
-        { name: 'twitter:site', content: '@NdoleStudio' },
         { name: 'twitter:card', content: 'summary_large_image' },
         {
           property: 'og:title',
-          content: 'Convert your android phone into an SMS gateway - httpSMS',
+          content: `${siteName}: turn your Android phone into an SMS gateway`,
         },
         {
           property: 'og:description',
@@ -216,7 +215,7 @@ export default defineNuxtConfig({
         },
         {
           property: 'og:image',
-          content: 'https://httpsms.com/header.png',
+          content: `${siteUrl}/header.png`,
         },
       ],
       link: [{ rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' }],

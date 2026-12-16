@@ -257,7 +257,7 @@ func (validator *ContactHandlerValidator) parseContactCSV(ctxLogger telemetry.Lo
 	}
 	if err != nil {
 		ctxLogger.Error(stacktrace.Propagatef(err, "cannot read CSV header from file [%s] for user [%s]", filename, userID))
-		result.Add(contactUploadDocumentKey, fmt.Sprintf("Cannot parse the uploaded CSV file [%s]. Use the official httpSMS contacts template.", filename))
+		result.Add(contactUploadDocumentKey, fmt.Sprintf("Cannot parse the uploaded CSV file [%s]. Use the official SigmaMsg contacts template.", filename))
 		return nil, result
 	}
 
@@ -277,7 +277,7 @@ func (validator *ContactHandlerValidator) parseContactCSV(ctxLogger telemetry.Lo
 		}
 		if readErr != nil {
 			ctxLogger.Error(stacktrace.Propagatef(readErr, "cannot read CSV row [%d] from file [%s] for user [%s]", rowNumber, filename, userID))
-			result.Add(contactUploadDocumentKey, fmt.Sprintf("Cannot parse the uploaded CSV file [%s]. Use the official httpSMS contacts template.", filename))
+			result.Add(contactUploadDocumentKey, fmt.Sprintf("Cannot parse the uploaded CSV file [%s]. Use the official SigmaMsg contacts template.", filename))
 			return nil, result
 		}
 

@@ -26,7 +26,7 @@ definePageMeta({
 })
 
 useHead({
-  title: 'Usage & Billing - httpSMS',
+  title: 'Usage & Billing - SigmaMsg',
 })
 
 const config = useRuntimeConfig()

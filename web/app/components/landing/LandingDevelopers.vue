@@ -3,13 +3,13 @@ import {
   mdiContentCopy,
   mdiCheck,
   mdiLanguageJavascript,
+  mdiLanguagePython,
   mdiLanguageGo,
   mdiConsoleLine,
   mdiArrowRight,
-  mdiBookOpenPageVariantOutline,
+  mdiApi,
   mdiReplay,
-  mdiNpm,
-  mdiGithub,
+  mdiWebhook,
 } from '@mdi/js'
 
 const config = useRuntimeConfig()
@@ -19,72 +19,108 @@ const apiBase = computed(() => config.public.apiBaseUrl.replace(/\/$/, ''))
 const apiHost = computed(() => apiBase.value.replace(/^https?:\/\//, ''))
 const settingsUrl = computed(() => `${appStore.appData.url}/settings`)
 
-type TabId = 'javascript' | 'go' | 'curl'
+type TabId = 'javascript' | 'python' | 'go' | 'curl'
 
 const tabs = computed(() => [
   {
     id: 'javascript' as TabId,
     label: 'JavaScript',
-    badge: 'SDK',
     icon: mdiLanguageJavascript,
-    file: 'send-sms.js',
+    file: 'send-sms.mjs',
     language: 'javascript',
-    install: 'npm install httpsms',
-    code: `import HttpSms from 'httpsms'
-
-// Get your API key from ${settingsUrl.value}
-const client = new HttpSms('YOUR_API_KEY', '${apiBase.value}')
-
-client.messages
-  .postSend({
+    install: '',
+    code: `// Get your API key from ${settingsUrl.value}
+const response = await fetch('${apiBase.value}/v1/messages/send', {
+  method: 'POST',
+  headers: {
+    'x-api-key': 'YOUR_API_KEY',
+    'Content-Type': 'application/json',
+  },
+  body: JSON.stringify({
     content: 'This is a sample text message',
     from: '+18005550199', // your Android phone number
     to: '+18005550100',
-  })
-  .then((message) => {
-    console.log(message.id) // ID of the queued message
-  })`,
+  }),
+})
+
+const { data } = await response.json()
+console.log(data.id) // ID of the queued message`,
+  },
+  {
+    id: 'python' as TabId,
+    label: 'Python',
+    icon: mdiLanguagePython,
+    file: 'send_sms.py',
+    language: 'python',
+    install: 'pip install requests',
+    code: `import requests
+
+# Get your API key from ${settingsUrl.value}
+response = requests.post(
+    "${apiBase.value}/v1/messages/send",
+    headers={"x-api-key": "YOUR_API_KEY"},
+    json={
+        "content": "This is a sample text message",
+        "from": "+18005550199",  # your Android phone number
+        "to": "+18005550100",
+    },
+)
+response.raise_for_status()
+
+print(response.json()["data"]["id"])  # ID of the queued message`,
   },
   {
     id: 'go' as TabId,
     label: 'Go',
-    badge: 'SDK',
     icon: mdiLanguageGo,
     file: 'main.go',
     language: 'go',
-    install: 'go get github.com/NdoleStudio/httpsms-go',
+    install: '',
     code: `package main
 
 import (
-	"context"
+	"bytes"
+	"encoding/json"
 	"log"
-
-	"github.com/NdoleStudio/httpsms-go"
+	"net/http"
 )
 
 func main() {
-	client := httpsms.New(
-		httpsms.WithBaseURL("${apiBase.value}"),
-		// Get your API key from ${settingsUrl.value}
-		httpsms.WithAPIKey("YOUR_API_KEY"),
-	)
-
-	response, _, err := client.Messages.Send(context.Background(), &httpsms.MessageSendParams{
-		Content: "This is a sample text message",
-		From:    "+18005550199", // your Android phone number
-		To:      "+18005550100",
+	body, _ := json.Marshal(map[string]string{
+		"content": "This is a sample text message",
+		"from":    "+18005550199", // your Android phone number
+		"to":      "+18005550100",
 	})
+
+	request, err := http.NewRequest(http.MethodPost, "${apiBase.value}/v1/messages/send", bytes.NewReader(body))
 	if err != nil {
 		log.Fatal(err)
 	}
+	// Get your API key from ${settingsUrl.value}
+	request.Header.Set("x-api-key", "YOUR_API_KEY")
+	request.Header.Set("Content-Type", "application/json")
 
-	log.Println(response.Data.ID) // ID of the queued message
+	response, err := http.DefaultClient.Do(request)
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer response.Body.Close()
+
+	var result struct {
+		Data struct {
+			ID string \`json:"id"\`
+		} \`json:"data"\`
+	}
+	if err := json.NewDecoder(response.Body).Decode(&result); err != nil {
+		log.Fatal(err)
+	}
+
+	log.Println(result.Data.ID) // ID of the queued message
 }`,
   },
   {
     id: 'curl' as TabId,
     label: 'cURL',
-    badge: 'REST',
     icon: mdiConsoleLine,
     file: 'terminal',
     language: 'bash',
@@ -207,7 +243,7 @@ onBeforeUnmount(() => {
         align="center"
         eyebrow="Developer experience"
         heading-id="dev-title"
-        lead="Official SDKs for JavaScript and Go, and a plain REST API for everything else. These examples already point at this server."
+        lead="A plain REST API you can call from any language, with no SDK to install. These examples already point at this server."
       >
         Everything Developers Need to
         <span class="hs-gradient-text">Build Smarter Messaging.</span>
@@ -234,7 +270,6 @@ onBeforeUnmount(() => {
               >
                 <LandingIcon :path="tab.icon" />
                 {{ tab.label }}
-                <span class="hs-dev-badge">{{ tab.badge }}</span>
               </button>
             </div>
             <button
@@ -323,39 +358,15 @@ onBeforeUnmount(() => {
       </div>
 
       <div v-reveal class="hs-dev-links">
-        <a
-          :href="appStore.appData.documentationUrl"
-          class="hs-btn hs-btn-primary"
-          target="_blank"
-          rel="noopener"
-        >
-          <LandingIcon :path="mdiBookOpenPageVariantOutline" /> Read the
-          documentation
-        </a>
-        <a
-          href="https://www.npmjs.com/package/httpsms"
-          class="hs-chip"
-          target="_blank"
-          rel="noopener"
-        >
-          <LandingIcon :path="mdiNpm" /> httpsms on npm
-        </a>
-        <a
-          href="https://github.com/NdoleStudio/httpsms-go"
-          class="hs-chip"
-          target="_blank"
-          rel="noopener"
-        >
-          <LandingIcon :path="mdiGithub" /> httpsms-go
-        </a>
-        <a
-          href="https://api.httpsms.com/index.html"
-          class="hs-link"
-          target="_blank"
-          rel="noopener"
-        >
-          API reference <LandingIcon :path="mdiArrowRight" />
-        </a>
+        <NuxtLink to="/developers#api" class="hs-btn hs-btn-primary">
+          <LandingIcon :path="mdiApi" /> Explore the REST API
+        </NuxtLink>
+        <NuxtLink to="/developers#webhooks" class="hs-chip">
+          <LandingIcon :path="mdiWebhook" /> Webhook events
+        </NuxtLink>
+        <NuxtLink :to="{ name: 'settings' }" class="hs-link">
+          Get your API key <LandingIcon :path="mdiArrowRight" />
+        </NuxtLink>
       </div>
     </div>
   </section>
@@ -440,15 +451,6 @@ onBeforeUnmount(() => {
     background: rgb(255 255 255 / 5%);
     color: var(--hs-text);
   }
-}
-
-.hs-dev-badge {
-  padding: 1px 6px;
-  border-radius: 5px;
-  background: rgb(0 212 255 / 10%);
-  color: var(--hs-cyan);
-  font-family: var(--hs-font-mono);
-  font-size: 10px;
 }
 
 .hs-dev-copy {

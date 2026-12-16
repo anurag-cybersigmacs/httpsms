@@ -93,7 +93,7 @@ func (service *BillingService) handleLimitExceeded(ctx context.Context, user *en
 	service.sendLimitExceededEmail(ctx, user, usage)
 
 	message := fmt.Sprintf(
-		"You have exceeded your limit of [%d] messages on your [%s] plan. Upgrade to send more messages on https://httpsms.com/billing",
+		"You have exceeded your limit of [%d] messages on your [%s] plan. Upgrade on the billing page to send more messages.",
 		user.SubscriptionName.Limit(),
 		user.SubscriptionName,
 	)

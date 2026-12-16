@@ -69,18 +69,13 @@ const appStore = useAppStore()
           <p class="hs-how-kicker">Step 02 · Connect your application</p>
           <h3>Call the API from your stack</h3>
           <p>
-            Integrate your application using the httpSMS API and configure
+            Integrate your application using the SigmaMsg API and configure
             messaging workflows: webhooks, send rates, schedules and more.
           </p>
           <div class="hs-how-links">
-            <a
-              :href="appStore.appData.documentationUrl"
-              class="hs-link"
-              target="_blank"
-              rel="noopener"
-            >
-              Read the documentation <LandingIcon :path="mdiArrowRight" />
-            </a>
+            <NuxtLink to="/developers#code-examples" class="hs-link">
+              See the code examples <LandingIcon :path="mdiArrowRight" />
+            </NuxtLink>
           </div>
         </li>
 

@@ -37,7 +37,7 @@ definePageMeta({
 })
 
 useHead({
-  title: 'Messages - httpSMS',
+  title: 'Messages - SigmaMsg',
 })
 
 const route = useRoute()

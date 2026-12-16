@@ -36,6 +36,8 @@ type WebhookService struct {
 	client     *http.Client
 	repository repositories.WebhookRepository
 	dispatcher *EventDispatcher
+	appURL     string
+	appName    string
 }
 
 // NewWebhookService creates a new WebhookService
@@ -45,6 +47,8 @@ func NewWebhookService(
 	client *http.Client,
 	repository repositories.WebhookRepository,
 	dispatcher *EventDispatcher,
+	appURL string,
+	appName string,
 ) (s *WebhookService) {
 	return &WebhookService{
 		logger:     logger.WithService(fmt.Sprintf("%T", s)),
@@ -52,6 +56,8 @@ func NewWebhookService(
 		client:     client,
 		dispatcher: dispatcher,
 		repository: repository,
+		appURL:     strings.TrimRight(appURL, "/"),
+		appName:    appName,
 	}
 }
 
@@ -295,8 +301,8 @@ func (service *WebhookService) getPayload(ctxLogger telemetry.Logger, event clou
 	}
 
 	return map[string]any{
-		"avatar_url": "https://httpsms.com/avatar.png",
-		"username":   "httpsms.com",
+		"avatar_url": service.appURL + "/avatar.png",
+		"username":   service.appName,
 		"content":    "✉ new message received",
 		"embeds": []fiber.Map{
 			{

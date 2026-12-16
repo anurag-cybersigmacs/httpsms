@@ -27,7 +27,7 @@ type MessageReceive struct {
 	From    string `json:"from" example:"+18005550199"`
 	To      string `json:"to" example:"+18005550100"`
 	Content string `json:"content" example:"This is a sample text message received on a phone"`
-	// Encrypted is used to determine if the content is end-to-end encrypted. Make sure to set the encryption key on the httpSMS mobile app
+	// Encrypted is used to determine if the content is end-to-end encrypted. Make sure to set the encryption key on the SigmaMsg mobile app
 	Encrypted bool `json:"encrypted" example:"false"`
 	// SIM card that received the message
 	SIM entities.SIM `json:"sim" example:"SIM1"`

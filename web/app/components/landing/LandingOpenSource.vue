@@ -1,51 +1,13 @@
 <script setup lang="ts">
 import {
-  mdiGithub,
-  mdiArrowRight,
+  mdiSourceBranch,
   mdiScaleBalance,
-  mdiSourceFork,
-  mdiStarOutline,
-  mdiBookOpenPageVariantOutline,
-  mdiForumOutline,
   mdiLanguageGo,
   mdiAndroid,
   mdiVuejs,
 } from '@mdi/js'
 
 const appStore = useAppStore()
-const githubUrl = computed(() => appStore.appData.githubUrl.replace(/\/$/, ''))
-
-// Live repository numbers from the public GitHub API. Nothing is shown when
-// the request fails, so the page never displays made-up figures.
-const stats = ref<{ stars: number; forks: number } | null>(null)
-
-onMounted(async () => {
-  const match = githubUrl.value.match(/github\.com\/([^/]+)\/([^/#?]+)/)
-  if (!match) return
-  const controller = new AbortController()
-  const timeout = setTimeout(() => controller.abort(), 6000)
-  try {
-    const response = await fetch(
-      `https://api.github.com/repos/${match[1]}/${match[2]}`,
-      {
-        headers: { Accept: 'application/vnd.github+json' },
-        signal: controller.signal,
-      },
-    )
-    if (!response.ok) return
-    const data = await response.json()
-    if (
-      typeof data.stargazers_count === 'number' &&
-      typeof data.forks_count === 'number'
-    ) {
-      stats.value = { stars: data.stargazers_count, forks: data.forks_count }
-    }
-  } catch {
-    // Offline, rate limited or blocked: leave the stats hidden.
-  } finally {
-    clearTimeout(timeout)
-  }
-})
 
 const stack = [
   { icon: mdiLanguageGo, path: 'api/', text: 'Go REST API and workers' },
@@ -63,14 +25,14 @@ const stack = [
     <div class="hs-container">
       <div class="hs-oss-panel">
         <div class="hs-oss-backdrop" aria-hidden="true">
-          <LandingIcon :path="mdiGithub" />
+          <LandingIcon :path="mdiSourceBranch" />
         </div>
 
         <div class="hs-oss-copy">
           <LandingSectionHeading
-            eyebrow="H · Open-source ecosystem"
+            eyebrow="H · Open source"
             heading-id="oss-title"
-            lead="httpSMS is an open-source project. Explore the source code, review the implementation and contribute to the community. Every line that handles your messages is public."
+            lead="SigmaMsg is free software. You can read the source code, audit it before you trust it with your messages, and run every part of it on your own servers."
           >
             Transparent by Design.
             <span class="hs-gradient-text">Open by Nature.</span>
@@ -78,48 +40,27 @@ const stack = [
 
           <div v-reveal="80" class="hs-oss-actions">
             <a
-              :href="githubUrl"
+              :href="appStore.appData.githubUrl"
               class="hs-btn hs-btn-primary"
               target="_blank"
               rel="noopener"
             >
-              <LandingIcon :path="mdiGithub" /> View the repository
+              <LandingIcon :path="mdiSourceBranch" /> View the source code
             </a>
-            <a
-              :href="appStore.appData.documentationUrl"
-              class="hs-btn hs-btn-ghost"
-              target="_blank"
-              rel="noopener"
-            >
-              <LandingIcon :path="mdiBookOpenPageVariantOutline" />
-              Documentation
-            </a>
+            <NuxtLink to="/platform#architecture" class="hs-btn hs-btn-ghost">
+              How it is built
+            </NuxtLink>
           </div>
         </div>
 
         <div class="hs-oss-side">
           <div v-reveal="100" class="hs-oss-card hs-glass">
             <div class="hs-oss-card-head">
-              <span class="hs-mono">{{
-                githubUrl.replace('https://github.com/', '')
-              }}</span>
+              <span class="hs-mono">SigmaMsg source</span>
               <span class="hs-oss-license">
                 <LandingIcon :path="mdiScaleBalance" /> AGPL-3.0
               </span>
             </div>
-            <dl v-if="stats" class="hs-oss-stats">
-              <div>
-                <dt><LandingIcon :path="mdiStarOutline" /> Stars</dt>
-                <dd><LandingCounter :value="stats.stars" /></dd>
-              </div>
-              <div>
-                <dt><LandingIcon :path="mdiSourceFork" /> Forks</dt>
-                <dd><LandingCounter :value="stats.forks" /></dd>
-              </div>
-              <p class="hs-oss-live hs-mono">
-                <i class="hs-dot" /> live from GitHub
-              </p>
-            </dl>
             <ul class="hs-oss-stack">
               <li v-for="item in stack" :key="item.path">
                 <LandingIcon :path="item.icon" />
@@ -135,46 +76,22 @@ const stack = [
               <span>Read the code, or audit it before you self-host.</span>
             </li>
             <li>
-              <strong>Discuss</strong>
+              <strong>Self-host</strong>
               <span
-                ><a :href="`${githubUrl}/issues`" target="_blank" rel="noopener"
-                  >Open an issue</a
-                >
-                or join the
-                <a
-                  href="https://discord.gg/kGk8HVqeEZ"
-                  target="_blank"
-                  rel="noopener"
-                  >Discord community</a
-                >.</span
+                >Run the API, the database and the dashboard on infrastructure
+                you control.</span
               >
             </li>
             <li>
-              <strong>Contribute</strong>
+              <strong>Adapt</strong>
               <span
-                >Fork, change and send a pull request. Please follow the
-                <a
-                  :href="`${githubUrl}/blob/HEAD/CODE_OF_CONDUCT.md`"
-                  target="_blank"
-                  rel="noopener"
-                  >code of conduct</a
-                >.</span
+                >Change it to fit your needs. The AGPL-3.0 licence asks you to
+                share your changes when you offer them as a service.</span
               >
             </li>
           </ol>
         </div>
       </div>
-      <p v-reveal class="hs-oss-foot">
-        <LandingIcon :path="mdiForumOutline" />
-        Have an idea?
-        <a
-          href="https://httpsms.featurebase.app"
-          class="hs-link"
-          target="_blank"
-          rel="noopener"
-          >Request a feature <LandingIcon :path="mdiArrowRight"
-        /></a>
-      </p>
     </div>
   </section>
 </template>
@@ -257,52 +174,6 @@ const stack = [
   }
 }
 
-.hs-oss-stats {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  margin: 18px 0 0;
-
-  > div {
-    padding: 14px 16px;
-    border: 1px solid var(--hs-line);
-    border-radius: 14px;
-    background: rgb(7 11 20 / 55%);
-  }
-
-  dt {
-    display: flex;
-    gap: 6px;
-    align-items: center;
-    color: var(--hs-muted);
-    font-size: 12.5px;
-
-    svg {
-      width: 15px;
-      height: 15px;
-      color: var(--hs-amber);
-    }
-  }
-
-  dd {
-    margin: 4px 0 0;
-    font-family: var(--hs-font-display);
-    font-size: 2rem;
-    font-weight: 600;
-    letter-spacing: -0.03em;
-  }
-}
-
-.hs-oss-live {
-  display: flex;
-  grid-column: 1 / -1;
-  gap: 8px;
-  align-items: center;
-  margin: 0;
-  color: var(--hs-dim);
-  font-size: 11px;
-}
-
 .hs-oss-stack {
   display: grid;
   gap: 2px;
@@ -372,26 +243,6 @@ const stack = [
   strong {
     color: var(--hs-text);
     font-weight: 600;
-  }
-
-  a {
-    color: var(--hs-cyan);
-  }
-}
-
-.hs-oss-foot {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
-  justify-content: center;
-  margin: 28px 0 0;
-  color: var(--hs-muted);
-
-  > svg {
-    width: 20px;
-    height: 20px;
-    color: var(--hs-violet);
   }
 }
 

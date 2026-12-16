@@ -2,9 +2,9 @@
 definePageMeta({ layout: 'website' })
 
 useSitePageSeo({
-  title: 'Frequently asked questions - httpSMS',
+  title: 'Frequently asked questions - SigmaMsg',
   description:
-    'Answers about supported Android versions, sending limits, sender numbers, API keys, multiple phones, incoming messages, bulk SMS and encryption in httpSMS.',
+    'Answers about supported Android versions, sending limits, sender numbers, API keys, multiple phones, incoming messages, bulk SMS and encryption in SigmaMsg.',
   path: '/faq',
 })
 </script>

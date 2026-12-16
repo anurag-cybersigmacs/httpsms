@@ -328,7 +328,7 @@ func (h *UserHandler) subscriptionInvoice(c fiber.Ctx) error {
 	}
 
 	c.Set(fiber.HeaderContentType, "application/pdf")
-	c.Set(fiber.HeaderContentDisposition, fmt.Sprintf("attachment; filename=\"httpsms.com - %s.pdf\"", request.SubscriptionInvoiceID))
+	c.Set(fiber.HeaderContentDisposition, fmt.Sprintf("attachment; filename=\"SigmaMsg - %s.pdf\"", request.SubscriptionInvoiceID))
 
 	data, err := io.ReadAll(reader)
 	if err != nil {

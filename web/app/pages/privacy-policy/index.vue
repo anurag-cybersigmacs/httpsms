@@ -4,9 +4,9 @@ definePageMeta({
 })
 
 useSeoMeta({
-  title: 'Privacy Policy - httpSMS',
+  title: 'Privacy Policy - SigmaMsg',
   description:
-    'Read the httpSMS privacy policy to learn what personal information we collect, how it is used, and the steps we take to protect your data.',
+    'Read the SigmaMsg privacy policy to learn what personal information we collect, how it is used, and the steps we take to protect your data.',
 })
 </script>
 
@@ -16,18 +16,18 @@ useSeoMeta({
       <VCol cols="12" md="8" offset-md="2">
         <h1 class="text-display-medium mb-2">Privacy Policy</h1>
         <p class="text-body-large mb-4">
-          Ndole Studio built the httpSMS service as an open source project. This
-          SERVICE is provided by Ndole Studio and is intended for use as is.
-          This page is used to inform visitors regarding our policies with the
-          collection, use, and disclosure of Personal Information if anyone
-          decided to use our Service. If you choose to use our Service, then you
-          agree to the collection and use of information in relation to this
-          policy. The Personal Information that we collect is used for providing
-          and improving the Service. We will not use or share your information
-          with anyone except as described in this Privacy Policy. The terms used
-          in this Privacy Policy have the same meanings as in our Terms and
-          Conditions, which are accessible at httpSMS unless otherwise defined
-          in this Privacy Policy.
+          SigmaMsg is a self-hosted SMS gateway built on open-source software.
+          This SERVICE is provided by the operator of this SigmaMsg installation
+          and is intended for use as is. This page is used to inform visitors
+          regarding our policies with the collection, use, and disclosure of
+          Personal Information if anyone decided to use our Service. If you
+          choose to use our Service, then you agree to the collection and use of
+          information in relation to this policy. The Personal Information that
+          we collect is used for providing and improving the Service. We will
+          not use or share your information with anyone except as described in
+          this Privacy Policy. The terms used in this Privacy Policy have the
+          same meanings as in our Terms and Conditions, which are accessible on
+          this website unless otherwise defined in this Privacy Policy.
         </p>
 
         <h2 class="text-headline-medium mt-8 mb-4">
@@ -41,9 +41,9 @@ useSeoMeta({
           policy.
         </p>
         <p class="text-body-large mb-4">
-          httpSMS does use third-party services that may collect information
+          SigmaMsg does use third-party services that may collect information
           used to identify you. Link to the privacy policy of third-party
-          service providers used by httpSMS:
+          service providers used by SigmaMsg:
         </p>
         <ul class="text-body-large pl-6 mb-6">
           <li>
@@ -172,13 +172,8 @@ useSeoMeta({
 
         <h2 class="text-headline-medium mt-8 mb-4">Contact Us</h2>
         <p class="text-body-large mb-10">
-          If you have any questions or suggestions about our Privacy Policy, do
-          not hesitate to contact us at
-          <a
-            class="text-decoration-none font-weight-bold"
-            href="mailto:support@httpsms.com"
-            >support@httpsms.com</a
-          >.
+          If you have any questions or suggestions about our Privacy Policy,
+          please contact the administrator of this SigmaMsg installation.
         </p>
         <VDivider class="mx-16" />
         <div class="text-center mt-8 mb-4">

@@ -58,7 +58,7 @@ definitions:
         example: 30
         type: integer
       request_id:
-        example: bulk-httpsms-file.csv
+        example: bulk-sigmamsg-file.csv
         type: string
       scheduled_count:
         example: 50
@@ -780,7 +780,7 @@ definitions:
         type: string
       encrypted:
         description: Encrypted is used to determine if the content is end-to-end encrypted.
-          Make sure to set the encryption key on the httpSMS mobile app
+          Make sure to set the encryption key on the SigmaMsg mobile app
         example: false
         type: boolean
       from:
@@ -859,7 +859,7 @@ definitions:
         type: string
       encrypted:
         description: Encrypted is used to determine if the content is end-to-end encrypted.
-          Make sure to set the encryption key on the httpSMS mobile app
+          Make sure to set the encryption key on the SigmaMsg mobile app
         example: false
         type: boolean
       from:
@@ -902,7 +902,7 @@ definitions:
         type: string
       encrypted:
         description: Encrypted is an optional parameter used to determine if the content
-          is end-to-end encrypted. Make sure to set the encryption key on the httpSMS
+          is end-to-end encrypted. Make sure to set the encryption key on the SigmaMsg
           mobile app
         example: false
         type: boolean
@@ -1759,17 +1759,16 @@ definitions:
     - message
     - status
     type: object
-host: api.httpsms.com
+host: sms.cybersigmacs.com
 info:
   contact:
-    email: support@httpsms.com
-    name: support@httpsms.com
+    name: SigmaMsg
   description: Use your Android phone to send and receive SMS messages via a simple
     programmable API with end-to-end encryption.
   license:
     name: AGPL-3.0
-    url: https://raw.githubusercontent.com/NdoleStudio/http-sms-manager/main/LICENSE
-  title: httpSMS API Reference
+    url: https://www.gnu.org/licenses/agpl-3.0.html
+  title: SigmaMsg API Reference
   version: "1.0"
 paths:
   /billing/usage:
@@ -1881,8 +1880,8 @@ paths:
     post:
       consumes:
       - multipart/form-data
-      description: Sends bulk SMS messages to multiple users based on our [CSV template](https://httpsms.com/templates/httpsms-bulk.csv)
-        or our [Excel template](https://httpsms.com/templates/httpsms-bulk.xlsx).
+      description: Sends bulk SMS messages to multiple users based on the CSV or
+        Excel template, which you can download from the Bulk Messages page.
       parameters:
       - description: The Excel or CSV file containing the messages to be sent.
         in: formData
@@ -2932,7 +2931,7 @@ paths:
     post:
       consumes:
       - application/json
-      description: This endpoint is called by the httpSMS android app to register
+      description: This endpoint is called by the SigmaMsg android app to register
         a missed call event on the mobile phone.
       parameters:
       - description: Payload of the missed call event.
@@ -3154,7 +3153,7 @@ paths:
     get:
       consumes:
       - application/json
-      description: Get list phone API keys which a user has registered on the httpSMS
+      description: Get list phone API keys which a user has registered on the SigmaMsg
         application
       parameters:
       - description: number of phone api keys to skip
@@ -3204,7 +3203,7 @@ paths:
       consumes:
       - application/json
       description: Creates a new phone API key which can be used to log in to the
-        httpSMS app on your Android phone
+        SigmaMsg app on your Android phone
       parameters:
       - description: Payload of new phone API key.
         in: body
@@ -3293,7 +3292,7 @@ paths:
     delete:
       consumes:
       - application/json
-      description: You will need to login again to the httpSMS app on your Android
+      description: You will need to login again to the SigmaMsg app on your Android
         phone with a new phone API key.
       parameters:
       - default: 32343a19-da5e-4b1b-a767-3298a73703ca

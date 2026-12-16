@@ -299,7 +299,7 @@ func (h *DiscordHandler) sendSMS(ctx context.Context, c fiber.Ctx, payload map[s
 					"content": "**⚠️ error while sending message**",
 					"embeds": []fiber.Map{
 						{
-							"title": "We cannot find the link to your discord server to an account on [httpsms.com](https://httpsms.com/settings).",
+							"title": "We cannot find the link to your discord server to a SigmaMsg account. Add your server ID on the settings page.",
 							"color": 14681092,
 						},
 					},

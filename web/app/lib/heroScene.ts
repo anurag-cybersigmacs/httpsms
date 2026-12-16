@@ -1,5 +1,5 @@
 // Three.js scene for the landing page hero: an Android phone running the
-// httpSMS app, connected by glowing links to the API, the messaging platform
+// SigmaMsg app, connected by glowing links to the API, the messaging platform
 // and a recipient. Loaded on demand by LandingHeroScene.client.vue.
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -249,7 +249,7 @@ export function createHeroScene(options: HeroSceneOptions): HeroScene {
   volumeButton.position.set(PHONE_W / 2 + 0.012, 0.05, 0)
   phone.add(powerButton, volumeButton)
 
-  // Screen: a canvas that draws a live chat in the httpSMS app.
+  // Screen: a canvas that draws a live chat in the SigmaMsg app.
   const SCREEN_W = PHONE_W - 0.15
   const SCREEN_H = PHONE_H - 0.15
   const screenPx = { w: 480, h: Math.round((480 * SCREEN_H) / SCREEN_W) }
@@ -796,7 +796,7 @@ export function createHeroScene(options: HeroSceneOptions): HeroScene {
     c.fillText('SMS', 39, 133)
     c.fillStyle = '#f5f8ff'
     c.font = `600 26px ${FONT}`
-    c.fillText('httpSMS Gateway', 104, 120)
+    c.fillText('SigmaMsg Gateway', 104, 120)
     c.fillStyle = '#2ee6a6'
     c.beginPath()
     c.arc(110, 152, 6, 0, Math.PI * 2)

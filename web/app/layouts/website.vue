@@ -1,22 +1,7 @@
 <script setup lang="ts">
-const router = useRouter()
 const route = useRoute()
 
 const isHome = computed(() => route.name === 'index')
-
-function goToPricing() {
-  if (route.name === 'index') {
-    document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth' })
-  } else {
-    router.push('/').then(() => {
-      setTimeout(() => {
-        document
-          .getElementById('pricing')
-          ?.scrollIntoView({ behavior: 'smooth' })
-      }, 300)
-    })
-  }
-}
 
 // Track which homepage section is in the middle of the screen, so the
 // navigation can highlight the matching group.
@@ -62,13 +47,13 @@ onBeforeUnmount(() => {
 <template>
   <v-app class="hs-site">
     <a href="#main-content" class="hs-skip-link">Skip to content</a>
-    <SiteHeader :active-section="activeSection" @pricing="goToPricing" />
+    <SiteHeader :active-section="activeSection" />
     <v-main id="main-content" tabindex="-1">
       <AppToast />
       <div v-if="!isHome" class="hs-nav-spacer" aria-hidden="true" />
       <slot />
     </v-main>
-    <SiteFooter @pricing="goToPricing" />
+    <SiteFooter />
   </v-app>
 </template>
 

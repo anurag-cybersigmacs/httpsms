@@ -60,15 +60,13 @@ const points = [
           One Platform.
           <span class="hs-gradient-text">Multiple Android Devices.</span>
         </LandingSectionHeading>
-        <a
+        <NuxtLink
           v-reveal="60"
-          href="https://docs.httpsms.com/features/phone-api-keys"
+          :to="{ name: 'phone-api-keys' }"
           class="hs-link hs-devices-link"
-          target="_blank"
-          rel="noopener"
         >
-          Phone API keys documentation <LandingIcon :path="mdiArrowRight" />
-        </a>
+          Manage phone API keys <LandingIcon :path="mdiArrowRight" />
+        </NuxtLink>
       </div>
 
       <div v-reveal="100" class="hs-devices-stage" aria-hidden="true">

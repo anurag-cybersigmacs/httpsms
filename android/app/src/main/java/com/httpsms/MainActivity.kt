@@ -48,7 +48,10 @@ class MainActivity : AppCompatActivity() {
                     viewModel = viewModel,
                     onSettingsClick = { onSettingsClick() },
                     onSmsPermissionClick = {
-                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://httpsms.com/blog/grant-send-and-read-sms-permissions-on-android"))
+                        // Open this app's system settings, where the SMS permission
+                        // (and "Allow restricted settings" on Android 13+) can be granted.
+                        val intent = Intent(ProviderSettings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                        intent.data = Uri.parse("package:$packageName")
                         startActivity(intent)
                     },
                     onBatteryOptimizationClick = {

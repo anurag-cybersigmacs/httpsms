@@ -21,14 +21,8 @@ import {
   mdiMessageReplyTextOutline,
   mdiRobotOutline,
   mdiServerSecurity,
-  mdiBookOpenPageVariantOutline,
   mdiCodeBraces,
-  mdiGithub,
-  mdiCreation,
-  mdiPost,
   mdiHelpCircleOutline,
-  mdiForumOutline,
-  mdiCircleMedium,
   mdiLightbulbOnOutline,
   mdiDownload,
   mdiOpenInNew,
@@ -38,10 +32,6 @@ import {
 
 const props = defineProps<{
   activeSection: string | null
-}>()
-
-const emit = defineEmits<{
-  pricing: []
 }>()
 
 const route = useRoute()
@@ -71,7 +61,7 @@ const groups = computed<NavGroup[]>(() => [
     items: [
       {
         label: 'Platform overview',
-        text: 'How httpSMS works under the hood',
+        text: 'How SigmaMsg works under the hood',
         icon: mdiCellphoneLink,
         to: '/platform',
       },
@@ -95,7 +85,7 @@ const groups = computed<NavGroup[]>(() => [
       },
       {
         label: 'Open source',
-        text: 'AGPL-3.0 on GitHub',
+        text: 'Free software under AGPL-3.0',
         icon: mdiSourceBranch,
         to: '/platform#open-source',
       },
@@ -168,7 +158,7 @@ const groups = computed<NavGroup[]>(() => [
     items: [
       {
         label: 'All solutions',
-        text: 'Common ways to use httpSMS',
+        text: 'Common ways to use SigmaMsg',
         icon: mdiLightbulbOnOutline,
         to: '/solutions',
       },
@@ -210,45 +200,15 @@ const groups = computed<NavGroup[]>(() => [
     items: [
       {
         label: 'Developer hub',
-        text: 'SDKs, REST API and webhooks',
+        text: 'REST API, webhooks and examples',
         icon: mdiApps,
         to: '/developers',
       },
       {
         label: 'Code examples',
-        text: 'JavaScript, Go and cURL',
+        text: 'JavaScript, Python, Go and cURL',
         icon: mdiCodeBraces,
         to: '/developers#code-examples',
-      },
-      {
-        label: 'Documentation',
-        text: 'Guides for every feature',
-        icon: mdiBookOpenPageVariantOutline,
-        href: appStore.appData.documentationUrl,
-      },
-      {
-        label: 'API reference',
-        text: 'Every endpoint and parameter',
-        icon: mdiApi,
-        href: 'https://api.httpsms.com/index.html',
-      },
-      {
-        label: 'Webhooks guide',
-        text: 'Events, payloads and signing',
-        icon: mdiWebhook,
-        href: 'https://docs.httpsms.com/webhooks/introduction',
-      },
-      {
-        label: 'GitHub',
-        text: 'Source code and issues',
-        icon: mdiGithub,
-        href: appStore.appData.githubUrl,
-      },
-      {
-        label: 'Sandbox',
-        text: 'Try httpSMS in a demo app',
-        icon: mdiCreation,
-        href: 'https://sandbox.httpsms.com',
       },
     ],
   },
@@ -257,34 +217,10 @@ const groups = computed<NavGroup[]>(() => [
     label: 'Resources',
     items: [
       {
-        label: 'Blog',
-        text: 'Guides and tutorials',
-        icon: mdiPost,
-        to: '/blog',
-      },
-      {
         label: 'FAQ',
         text: 'Answers to common questions',
         icon: mdiHelpCircleOutline,
         to: '/faq',
-      },
-      {
-        label: 'Community',
-        text: 'Chat with us on Discord',
-        icon: mdiForumOutline,
-        href: 'https://discord.gg/kGk8HVqeEZ',
-      },
-      {
-        label: 'Site status',
-        text: 'Service availability',
-        icon: mdiCircleMedium,
-        href: 'https://status.httpsms.com',
-      },
-      {
-        label: 'Request a feature',
-        text: 'Suggest and vote on ideas',
-        icon: mdiLightbulbOnOutline,
-        href: 'https://httpsms.featurebase.app',
       },
       {
         label: 'Android app',
@@ -309,14 +245,12 @@ const pageGroup: Record<string, string> = {
 // On the homepage, sections that map to a group while they are on screen.
 const homeSectionGroup: Record<string, string> = {
   'how-it-works': 'platform',
-  pricing: 'pricing',
 }
 
 const isHome = computed(() => route.name === 'index')
 // Static hosting serves pages as folders, so paths can end with a slash.
 const currentPath = computed(() => route.path.replace(/\/+$/, '') || '/')
 const activeGroup = computed(() => {
-  if (currentPath.value.startsWith('/blog')) return 'resources'
   const group = pageGroup[currentPath.value]
   if (group) return group
   if (!isHome.value || !props.activeSection) return null
@@ -424,11 +358,6 @@ function onInternalClick(to: string) {
     ?.scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth' })
 }
 
-function onPricing() {
-  closeAll()
-  emit('pricing')
-}
-
 watch(
   () => route.fullPath,
   () => closeAll(),
@@ -470,9 +399,9 @@ onBeforeUnmount(() => {
     }"
   >
     <div class="hs-nav-inner hs-container">
-      <NuxtLink to="/" class="hs-nav-brand" aria-label="httpSMS home">
+      <NuxtLink to="/" class="hs-nav-brand" aria-label="SigmaMsg home">
         <img src="/img/logo.svg" alt="" width="34" height="34" />
-        <span>httpSMS</span>
+        <span>Sigma<em>Msg</em></span>
       </NuxtLink>
 
       <nav ref="navRoot" class="hs-nav-links" aria-label="Main">
@@ -550,16 +479,6 @@ onBeforeUnmount(() => {
                 </ul>
               </div>
             </Transition>
-          </li>
-          <li v-if="appStore.billingEnabled">
-            <button
-              type="button"
-              class="hs-nav-trigger"
-              :class="{ 'is-active': activeGroup === 'pricing' }"
-              @click="onPricing"
-            >
-              Pricing
-            </button>
           </li>
         </ul>
       </nav>
@@ -655,14 +574,6 @@ onBeforeUnmount(() => {
               </li>
             </ul>
           </div>
-          <button
-            v-if="appStore.billingEnabled"
-            type="button"
-            class="hs-mobile-trigger"
-            @click="onPricing"
-          >
-            Pricing
-          </button>
           <div class="hs-mobile-actions">
             <NuxtLink
               v-show="loggedOut"
@@ -740,6 +651,18 @@ onBeforeUnmount(() => {
     width: 34px;
     height: 34px;
     filter: drop-shadow(0 0 12px rgb(0 212 255 / 35%));
+  }
+
+  em {
+    background: linear-gradient(
+      100deg,
+      var(--hs-cyan),
+      var(--hs-blue) 55%,
+      var(--hs-violet)
+    );
+    background-clip: text;
+    color: transparent;
+    font-style: normal;
   }
 }
 

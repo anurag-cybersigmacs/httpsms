@@ -37,7 +37,7 @@ definePageMeta({
 })
 
 useHead({
-  title: 'Search your Messages - httpSMS',
+  title: 'Search your Messages - SigmaMsg',
 })
 
 const route = useRoute()
@@ -240,7 +240,7 @@ function exportMessages() {
   link.setAttribute('href', encodedUri)
   link.setAttribute(
     'download',
-    `httpsms-${new Date().toJSON().slice(0, 10)}.csv`,
+    `sigmamsg-${new Date().toJSON().slice(0, 10)}.csv`,
   )
   document.body.appendChild(link)
   link.click()
@@ -496,7 +496,7 @@ onBeforeUnmount(() => {
                   messages?
                 </VCardTitle>
                 <VCardText class="text-medium-emphasis">
-                  The messages will be deleted permanently from the httpSMS
+                  The messages will be deleted permanently from the SigmaMsg
                   server and cannot be recovered.
                 </VCardText>
                 <VCardActions class="pb-4">

@@ -12,7 +12,7 @@ definePageMeta({
 })
 
 useHead({
-  title: 'Phone API Keys - httpSMS',
+  title: 'Phone API Keys - SigmaMsg',
 })
 
 const config = useRuntimeConfig()
@@ -270,8 +270,7 @@ onBeforeUnmount(() => {
               <VSpacer />
               <VBtn
                 v-if="lgAndUp"
-                href="https://docs.httpsms.com/features/phone-api-keys"
-                target="_blank"
+                to="/features#devices"
                 variant="tonal"
                 class="mt-1"
               >
@@ -281,21 +280,21 @@ onBeforeUnmount(() => {
             <p class="text-medium-emphasis">
               If you have multiple phones, you can create unique phone API keys
               for your different Android phones. These API keys can only be used
-              on the specific mobile phone when it calls the httpSMS server for
+              on the specific mobile phone when it calls the SigmaMsg server for
               specific actions like sending heartbeats, registering received
               messages, delivery reports etc. If you want to interact with the
               full
-              <a
+              <NuxtLink
                 class="text-decoration-none hover:text-decoration-underline"
-                target="_blank"
-                href="https://api.httpsms.com"
-                >httpSMS API</a
-              >, use the API key under your account settings page instead
+                to="/developers#api"
+                >SigmaMsg API</NuxtLink
+              >, use the API key on your
               <NuxtLink
                 class="text-decoration-none hover:text-decoration-underline"
                 to="/settings"
-                >https://httpsms.com/settings</NuxtLink
-              >.
+                >account settings page</NuxtLink
+              >
+              instead.
             </p>
             <VTable class="mb-4 api-key-table" density="comfortable">
               <thead>
@@ -366,7 +365,7 @@ onBeforeUnmount(() => {
       <VCard>
         <VCardTitle>Create Phone API Key</VCardTitle>
         <VCardSubtitle class="mt-2" style="white-space: normal">
-          After creating the API key you can use it to login to the httpSMS
+          After creating the API key you can use it to login to the SigmaMsg
           Android app on your phone
         </VCardSubtitle>
         <VCardText>
@@ -414,7 +413,7 @@ onBeforeUnmount(() => {
             class="text-decoration-none hover:text-decoration-underline"
             target="_blank"
             :href="appStore.appData.appDownloadUrl"
-            >httpSMS app</a
+            >SigmaMsg app</a
           >
           on your Android phone to login.
         </VCardSubtitle>
@@ -452,7 +451,7 @@ onBeforeUnmount(() => {
           Are you sure you want to delete the phone API Key?
         </VCardTitle>
         <VCardText class="text-medium-emphasis">
-          You will have to logout and login again on the <b>httpSMS</b> Android
+          You will have to logout and login again on the <b>SigmaMsg</b> Android
           app on all of the phones which are currently using this API key.
         </VCardText>
         <VCardActions class="pb-2 mt-n2">
@@ -490,7 +489,7 @@ onBeforeUnmount(() => {
           This will remove the
           <code>{{ formatPhoneNumber(activePhoneNumber) }}</code> from your
           phone API key. You will have to logout and login again on the
-          <b>httpSMS</b> Android app on the phone which is currently using this
+          <b>SigmaMsg</b> Android app on the phone which is currently using this
           API key.
         </VCardText>
         <VCardActions class="pb-4">

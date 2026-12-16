@@ -10,11 +10,10 @@ definePageMeta({
 })
 
 useHead({
-  title: 'Send Bulk Messages - httpSMS',
+  title: 'Send Bulk Messages - SigmaMsg',
 })
 
 const router = useRouter()
-const { mdAndUp } = useVDisplay()
 const authStore = useAuthStore()
 const notificationsStore = useNotificationsStore()
 const { formatTimestamp } = useFilters()
@@ -135,14 +134,14 @@ onMounted(async () => {
               <a
                 class="text-decoration-none hover:text-decoration-underline"
                 download
-                href="/templates/httpsms-bulk.csv"
+                href="/templates/sigmamsg-bulk.csv"
                 >CSV template</a
               >
               or our
               <a
                 class="text-decoration-none hover:text-decoration-underline"
                 download
-                href="/templates/httpsms-bulk.xlsx"
+                href="/templates/sigmamsg-bulk.xlsx"
                 >Excel template</a
               >
               and upload it here to send your SMS messages to multiple
@@ -191,15 +190,6 @@ onMounted(async () => {
                 >
                   Send Bulk Messages
                 </loading-button>
-                <VSpacer />
-                <VBtn
-                  v-if="mdAndUp"
-                  variant="plain"
-                  color="info"
-                  href="mailto:arnold@httpsms.com?subject=I'm having trouble with the bulk messages"
-                >
-                  I Need Help
-                </VBtn>
               </div>
             </form>
           </VCol>

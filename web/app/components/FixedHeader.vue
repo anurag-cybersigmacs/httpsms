@@ -15,7 +15,7 @@ const { lgAndUp, mdAndDown } = useDisplay()
             :class="{ 'mt-5': mdAndDown, 'mt-4': !mdAndDown }"
           >
             <v-avatar v-if="lgAndUp" :image="'/img/logo.svg'" :size="30" />
-            HTTP SMS
+            SigmaMsg
           </NuxtLink>
           <v-spacer />
           <v-btn

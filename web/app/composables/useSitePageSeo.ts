@@ -17,7 +17,7 @@ export function useSitePageSeo(options: {
     ogDescription: options.description,
     ogType: 'website',
     ogUrl: url,
-    ogImage: 'https://httpsms.com/header.png',
+    ogImage: base ? `${base}/header.png` : undefined,
     twitterCard: 'summary_large_image',
     twitterTitle: socialTitle,
     twitterDescription: options.description,

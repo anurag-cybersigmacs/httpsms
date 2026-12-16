@@ -1,11 +1,5 @@
 <script setup lang="ts">
-import {
-  mdiArrowRight,
-  mdiBookOpenPageVariantOutline,
-  mdiGithub,
-} from '@mdi/js'
-
-const appStore = useAppStore()
+import { mdiArrowRight, mdiBookOpenPageVariantOutline } from '@mdi/js'
 </script>
 
 <template>
@@ -46,30 +40,17 @@ const appStore = useAppStore()
           </h2>
           <p class="hs-lead">
             Start building your own programmable SMS infrastructure with
-            httpSMS.
+            SigmaMsg.
           </p>
           <div class="hs-final-actions">
             <NuxtLink to="/login" class="hs-btn hs-btn-primary">
               Get Started Free
               <LandingIcon class="hs-btn-arrow" :path="mdiArrowRight" />
             </NuxtLink>
-            <a
-              :href="appStore.appData.documentationUrl"
-              class="hs-btn hs-btn-ghost"
-              target="_blank"
-              rel="noopener"
-            >
+            <NuxtLink to="/developers" class="hs-btn hs-btn-ghost">
               <LandingIcon :path="mdiBookOpenPageVariantOutline" />
-              View Documentation
-            </a>
-            <a
-              :href="appStore.appData.githubUrl"
-              class="hs-btn hs-btn-ghost"
-              target="_blank"
-              rel="noopener"
-            >
-              <LandingIcon :path="mdiGithub" /> Explore GitHub
-            </a>
+              Developer Hub
+            </NuxtLink>
           </div>
         </div>
 

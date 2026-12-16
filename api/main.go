@@ -12,17 +12,16 @@ import (
 // Version is injected at runtime
 var Version string
 
-// @title       httpSMS API Reference
+// @title       SigmaMsg API Reference
 // @version     1.0
 // @description Use your Android phone to send and receive SMS messages via a simple programmable API with end-to-end encryption.
 //
-// @contact.name  support@httpsms.com
-// @contact.email support@httpsms.com
+// @contact.name  SigmaMsg
 //
 // @license.name AGPL-3.0
-// @license.url  https://raw.githubusercontent.com/NdoleStudio/http-sms-manager/main/LICENSE
+// @license.url  https://www.gnu.org/licenses/agpl-3.0.html
 //
-// @host     api.httpsms.com
+// @host     sms.cybersigmacs.com
 // @schemes  https
 // @BasePath /v1
 //

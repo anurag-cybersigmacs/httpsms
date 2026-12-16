@@ -241,7 +241,7 @@ func TestPhoneNotificationServiceSendHTTPFailureUsesAdapterGuidance(t *testing.T
 	var payload events.MessageNotificationFailedPayload
 	require.NoError(t, eventQueue.events[0].DataAs(&payload))
 	assert.Equal(t, "cannot notify the configured adapter for phone [+18005550199]. Check the adapter URL and availability.", payload.ErrorMessage)
-	assert.NotContains(t, payload.ErrorMessage, "Reinstall the httpSMS app")
+	assert.NotContains(t, payload.ErrorMessage, "Reinstall the SigmaMsg app")
 	assert.Equal(t, entities.PhoneNotificationStatus(entities.PhoneNotificationStatusFailed), notificationRepository.status)
 }
 
@@ -275,7 +275,7 @@ func TestPhoneNotificationServiceSendFCMFailurePreservesAndroidGuidance(t *testi
 	assert.Equal(t, 1, fcmClient.calls)
 	var payload events.MessageNotificationFailedPayload
 	require.NoError(t, eventQueue.events[0].DataAs(&payload))
-	assert.Equal(t, "cannot send notification to your phone [+18005550199]. Reinstall the httpSMS app on your Android phone.", payload.ErrorMessage)
+	assert.Equal(t, "cannot send notification to your phone [+18005550199]. Reinstall the SigmaMsg app on your Android phone.", payload.ErrorMessage)
 }
 
 func TestPhoneNotificationServiceSendHeartbeatFCMUsesHTTPSMessage(t *testing.T) {

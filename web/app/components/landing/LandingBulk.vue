@@ -78,22 +78,19 @@ const progress = [
           <a
             class="hs-btn hs-btn-ghost hs-btn-sm"
             download
-            href="/templates/httpsms-bulk.csv"
+            href="/templates/sigmamsg-bulk.csv"
           >
             <LandingIcon :path="mdiFileDelimitedOutline" /> CSV template
           </a>
           <a
             class="hs-btn hs-btn-ghost hs-btn-sm"
             download
-            href="/templates/httpsms-bulk.xlsx"
+            href="/templates/sigmamsg-bulk.xlsx"
           >
             <LandingIcon :path="mdiMicrosoftExcel" /> Excel template
           </a>
-          <NuxtLink
-            to="/blog/how-to-send-sms-messages-from-excel"
-            class="hs-link"
-          >
-            Read the guide <LandingIcon :path="mdiArrowRight" />
+          <NuxtLink :to="{ name: 'bulk-messages' }" class="hs-link">
+            Open Bulk Messages <LandingIcon :path="mdiArrowRight" />
           </NuxtLink>
         </div>
       </div>

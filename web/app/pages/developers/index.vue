@@ -4,11 +4,11 @@ import { mdiCodeBraces } from '@mdi/js'
 definePageMeta({ layout: 'website' })
 
 useSitePageSeo({
-  title: 'Developers: SMS API, SDKs and webhooks - httpSMS',
+  title: 'Developers: SMS API, code examples and webhooks - SigmaMsg',
   description:
-    'Send and receive SMS from your own code with the httpSMS REST API, the official JavaScript and Go SDKs, and webhooks that push message events to your app.',
+    'Send and receive SMS from your own code with the SigmaMsg REST API, plain HTTP examples for any language, and webhooks that push message events to your app.',
   path: '/developers',
-  socialTitle: 'Build SMS into your app with a REST API, webhooks and SDKs.',
+  socialTitle: 'Build SMS into your app with a REST API and webhooks.',
 })
 
 const links = [
@@ -28,7 +28,7 @@ const links = [
       :icon="mdiCodeBraces"
     >
       Build SMS into your app with
-      <span class="hs-gradient-text">a REST API, webhooks and SDKs.</span>
+      <span class="hs-gradient-text">a simple REST API and webhooks.</span>
     </SitePageHero>
     <LandingDevelopers />
     <LandingApi />

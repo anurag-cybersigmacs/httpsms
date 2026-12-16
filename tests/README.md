@@ -1,6 +1,6 @@
 # Integration Tests
 
-End-to-end tests for the httpSMS API. The suite runs the API and its data
+End-to-end tests for the SigmaMsg API. The suite runs the API and its data
 stores in Docker, keeps the existing Firebase/WireMock coverage, and adds a
 standard-library-only HTTPS adapter emulator for URL-backed phone gateways.
 
@@ -33,7 +33,7 @@ Data stores: CockroachDB, Redis, and MongoDB.
 
 | Component | Description |
 | --- | --- |
-| **API** | The httpSMS Go API server |
+| **API** | The SigmaMsg Go API server |
 | **WireMock** | Existing fake Firebase and webhook endpoints |
 | **Adapter emulator** | HTTPS URL-backed phone gateway with an HTTP-only host control API |
 | **CockroachDB** | Relational database for API data |

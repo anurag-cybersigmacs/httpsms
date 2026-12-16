@@ -61,7 +61,7 @@ export interface EntitiesBulkMessage {
   failed_count: number;
   /** @example 30 */
   pending_count: number;
-  /** @example "bulk-httpsms-file.csv" */
+  /** @example "bulk-sigmamsg-file.csv" */
   request_id: string;
   /** @example 50 */
   scheduled_count: number;
@@ -418,7 +418,7 @@ export interface RequestsMessageBulkSend {
   /** @example "This is a sample text message" */
   content: string;
   /**
-   * Encrypted is used to determine if the content is end-to-end encrypted. Make sure to set the encryption key on the httpSMS mobile app
+   * Encrypted is used to determine if the content is end-to-end encrypted. Make sure to set the encryption key on the SigmaMsg mobile app
    * @example false
    */
   encrypted?: boolean;
@@ -468,7 +468,7 @@ export interface RequestsMessageReceive {
   /** @example "This is a sample text message received on a phone" */
   content: string;
   /**
-   * Encrypted is used to determine if the content is end-to-end encrypted. Make sure to set the encryption key on the httpSMS mobile app
+   * Encrypted is used to determine if the content is end-to-end encrypted. Make sure to set the encryption key on the SigmaMsg mobile app
    * @example false
    */
   encrypted: boolean;
@@ -497,7 +497,7 @@ export interface RequestsMessageSend {
   /** @example "This is a sample text message" */
   content: string;
   /**
-   * Encrypted is an optional parameter used to determine if the content is end-to-end encrypted. Make sure to set the encryption key on the httpSMS mobile app
+   * Encrypted is an optional parameter used to determine if the content is end-to-end encrypted. Make sure to set the encryption key on the SigmaMsg mobile app
    * @example false
    */
   encrypted?: boolean;

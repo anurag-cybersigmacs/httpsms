@@ -9,7 +9,6 @@ import {
   mdiImageOutline,
 } from '@mdi/js'
 
-const appStore = useAppStore()
 const config = useRuntimeConfig()
 
 interface Endpoint {
@@ -176,8 +175,8 @@ const capabilities = [
   },
   {
     icon: mdiPackageVariantClosed,
-    title: 'SDKs',
-    text: 'Official JavaScript and Go clients.',
+    title: 'Any language',
+    text: 'Plain HTTPS and JSON, no client library needed.',
   },
   {
     icon: mdiImageOutline,
@@ -203,27 +202,17 @@ const baseUrl = computed(() => config.public.apiBaseUrl.replace(/\/$/, ''))
         </LandingSectionHeading>
         <div v-reveal="100" class="hs-api-intro">
           <p class="hs-lead">
-            Integrate SMS capabilities directly into your applications using
-            HTTP APIs and developer-friendly SDKs. JSON in, JSON out, with
-            predictable resources for every part of the platform.
+            Integrate SMS capabilities directly into your applications with a
+            plain HTTP API. JSON in, JSON out, with predictable resources for
+            every part of the platform.
           </p>
           <div class="hs-api-links">
-            <a
-              :href="appStore.appData.documentationUrl"
-              class="hs-link"
-              target="_blank"
-              rel="noopener"
-            >
-              Documentation <LandingIcon :path="mdiArrowRight" />
-            </a>
-            <a
-              href="https://api.httpsms.com/index.html"
-              class="hs-link"
-              target="_blank"
-              rel="noopener"
-            >
-              API reference <LandingIcon :path="mdiArrowRight" />
-            </a>
+            <NuxtLink to="/developers#code-examples" class="hs-link">
+              Code examples <LandingIcon :path="mdiArrowRight" />
+            </NuxtLink>
+            <NuxtLink to="/developers#webhooks" class="hs-link">
+              Webhook events <LandingIcon :path="mdiArrowRight" />
+            </NuxtLink>
           </div>
         </div>
       </div>

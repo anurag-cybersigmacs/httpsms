@@ -44,18 +44,18 @@ func (factory *hermesNotificationEmailFactory) DiscordSendFailed(user *entities.
 			},
 			Actions: []hermes.Action{
 				{
-					Instructions: "Usually this error happens because you have revoked permissions for the httpSMS discord app on your discord channel. You can always grant httpSMS permission to post to your discord channel under the settings page.",
+					Instructions: fmt.Sprintf("Usually this error happens because you have revoked permissions for the %s discord app on your discord channel. You can always grant %s permission to post to your discord channel under the settings page.", factory.config.AppName, factory.config.AppName),
 					Button: hermes.Button{
 						Color:     "#329ef4",
 						TextColor: "#FFFFFF",
 						Text:      "DISCORD SETTINGS",
-						Link:      "https://httpsms.com/settings/#discord-settings",
+						Link:      factory.config.link("/settings/#discord-settings"),
 					},
 				},
 			},
 			Signature: "Cheers",
 			Outros: []string{
-				fmt.Sprintf("Don't hesitate to contact us by replying to this email. You can disable this email notification on https://httpsms.com/settings/#email-notifications"),
+				fmt.Sprintf("You can disable this email notification on %s", factory.config.link("/settings/#email-notifications")),
 			},
 		},
 	}
@@ -85,7 +85,7 @@ func (factory *hermesNotificationEmailFactory) WebhookSendFailed(user *entities.
 		Body: hermes.Body{
 			Title: "Hello",
 			Intros: []string{
-				fmt.Sprintf("We ran into an error while fowarding a webhook event from httpSMS to your webserver at %s", user.UserTimeString(time.Now())),
+				fmt.Sprintf("We ran into an error while fowarding a webhook event from %s to your webserver at %s", factory.config.AppName, user.UserTimeString(time.Now())),
 			},
 			Dictionary: []hermes.Entry{
 				{Key: "Server URL", Value: payload.WebhookURL},
@@ -102,18 +102,18 @@ func (factory *hermesNotificationEmailFactory) WebhookSendFailed(user *entities.
 			},
 			Actions: []hermes.Action{
 				{
-					Instructions: "Usually this error happens because your webserver is either offline or inaccessible, you can always configure the webhook endpoint on the httpSMS website under the settings page.",
+					Instructions: fmt.Sprintf("Usually this error happens because your webserver is either offline or inaccessible, you can always configure the webhook endpoint on the %s website under the settings page.", factory.config.AppName),
 					Button: hermes.Button{
 						Color:     "#329ef4",
 						TextColor: "#FFFFFF",
 						Text:      "WEBHOOK SETTINGS",
-						Link:      "https://httpsms.com/settings/#webhook-settings",
+						Link:      factory.config.link("/settings/#webhook-settings"),
 					},
 				},
 			},
 			Signature: "Cheers",
 			Outros: []string{
-				fmt.Sprintf("Don't hesitate to contact us by replying to this email. You can disable this email notification on https://httpsms.com/settings/#email-notifications"),
+				fmt.Sprintf("You can disable this email notification on %s", factory.config.link("/settings/#email-notifications")),
 			},
 		},
 	}
@@ -180,18 +180,18 @@ func (factory *hermesNotificationEmailFactory) MessageExpired(user *entities.Use
 			},
 			Actions: []hermes.Action{
 				{
-					Instructions: "Messages usually expire because we couldn't connect with your mobile phone to send the outgoing SMS. You can fix this by making sure your phone is connected to the internet and also connect your phone to the charger all the time since Android may kill the httpSMS app if it has been active for a very long time so save phone battery.",
+					Instructions: fmt.Sprintf("Messages usually expire because we couldn't connect with your mobile phone to send the outgoing SMS. You can fix this by making sure your phone is connected to the internet and also connect your phone to the charger all the time since Android may kill the %s app if it has been active for a very long time so save phone battery.", factory.config.AppName),
 					Button: hermes.Button{
 						Color:     "#329ef4",
 						TextColor: "#FFFFFF",
 						Text:      "VIEW MESSAGES",
-						Link:      "https://httpsms.com/threads",
+						Link:      factory.config.link("/threads"),
 					},
 				},
 			},
 			Signature: "Cheers",
 			Outros: []string{
-				fmt.Sprintf("Don't hesitate to contact us by replying to this email. You can disable this email notification on https://httpsms.com/settings/#email-notifications"),
+				fmt.Sprintf("You can disable this email notification on %s", factory.config.link("/settings/#email-notifications")),
 			},
 		},
 	}
@@ -208,7 +208,7 @@ func (factory *hermesNotificationEmailFactory) MessageExpired(user *entities.Use
 
 	return &Email{
 		ToEmail: user.Email,
-		Subject: "📢 Your SMS message has expired on httpSMS",
+		Subject: fmt.Sprintf("📢 Your SMS message has expired on %s", factory.config.AppName),
 		HTML:    html,
 		Text:    text,
 	}, nil
@@ -231,18 +231,18 @@ func (factory *hermesNotificationEmailFactory) MessageFailed(user *entities.User
 			},
 			Actions: []hermes.Action{
 				{
-					Instructions: "Check the default SMS messaging app on your phone to find out the exact reason why the message failed. Usually messages fail because the httpSMS app phone has been un-installed or it is not active. Logout and login again on the mobile app on your Android phone and retry sending the SMS.",
+					Instructions: fmt.Sprintf("Check the default SMS messaging app on your phone to find out the exact reason why the message failed. Usually messages fail because the %s app phone has been un-installed or it is not active. Logout and login again on the mobile app on your Android phone and retry sending the SMS.", factory.config.AppName),
 					Button: hermes.Button{
 						Color:     "#329ef4",
 						TextColor: "#FFFFFF",
 						Text:      "VIEW MESSAGES",
-						Link:      "https://httpsms.com/threads",
+						Link:      factory.config.link("/threads"),
 					},
 				},
 			},
 			Signature: "Cheers",
 			Outros: []string{
-				fmt.Sprintf("Don't hesitate to contact us by replying to this email. You can disable this email notification on https://httpsms.com/settings/#email-notifications"),
+				fmt.Sprintf("You can disable this email notification on %s", factory.config.link("/settings/#email-notifications")),
 			},
 		},
 	}
@@ -259,7 +259,7 @@ func (factory *hermesNotificationEmailFactory) MessageFailed(user *entities.User
 
 	return &Email{
 		ToEmail: user.Email,
-		Subject: "📢 Your SMS message has failed on httpSMS",
+		Subject: fmt.Sprintf("📢 Your SMS message has failed on %s", factory.config.AppName),
 		HTML:    html,
 		Text:    text,
 	}, nil

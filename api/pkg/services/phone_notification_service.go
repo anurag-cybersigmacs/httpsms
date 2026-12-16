@@ -175,7 +175,7 @@ func (service *PhoneNotificationService) Send(ctx context.Context, params *Phone
 			phone.UserID,
 			params.MessageID,
 		))
-		msg := fmt.Sprintf("cannot send notification to your phone [%s]. Reinstall the httpSMS app on your Android phone.", phone.PhoneNumber)
+		msg := fmt.Sprintf("cannot send notification to your phone [%s]. Reinstall the SigmaMsg app on your Android phone.", phone.PhoneNumber)
 		if transport == entities.NotificationTransportHTTP {
 			msg = fmt.Sprintf(
 				"cannot notify the configured adapter for phone [%s]. Check the adapter URL and availability.",

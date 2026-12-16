@@ -194,19 +194,14 @@ onBeforeUnmount(() => {
         </ul>
 
         <div v-reveal="140" class="hs-webhooks-links">
-          <a
-            href="https://docs.httpsms.com/webhooks/introduction"
-            class="hs-btn hs-btn-ghost hs-btn-sm"
-            target="_blank"
-            rel="noopener"
-          >
-            <LandingIcon :path="mdiWebhook" /> Webhook documentation
-          </a>
           <NuxtLink
-            to="/blog/forward-incoming-sms-from-phone-to-webhook"
-            class="hs-link"
+            :to="{ name: 'settings' }"
+            class="hs-btn hs-btn-ghost hs-btn-sm"
           >
-            Integration example <LandingIcon :path="mdiArrowRight" />
+            <LandingIcon :path="mdiWebhook" /> Add a webhook
+          </NuxtLink>
+          <NuxtLink to="/developers#code-examples" class="hs-link">
+            Code examples <LandingIcon :path="mdiArrowRight" />
           </NuxtLink>
         </div>
       </div>

@@ -4,7 +4,7 @@ definePageMeta({
 })
 
 useHead({
-  title: 'Threads - httpSMS',
+  title: 'Threads - SigmaMsg',
 })
 
 const { lgAndUp } = useVDisplay()
@@ -38,14 +38,7 @@ onMounted(async () => {
         <div class="text-center">
           <h3 class="text-headline-medium mt-4 mb-0">Select a Message</h3>
           <p class="text-medium-emphasis mt-0">
-            Don't hesitate to
-            <a
-              href="https://discord.gg/kGk8HVqeEZ"
-              target="_blank"
-              class="text-decoration-none hover:text-decoration-underline"
-              >message us on Discord</a
-            >
-            if you have any questions
+            Pick a conversation on the left, or start a new message.
           </p>
         </div>
       </div>

@@ -35,7 +35,7 @@ const flows: {
         label: 'Zapier',
         detail: 'Webhooks step',
       },
-      { icon: mdiCellphoneMessage, label: 'httpSMS', detail: 'Your phone' },
+      { icon: mdiCellphoneMessage, label: 'SigmaMsg', detail: 'Your phone' },
       {
         icon: mdiMessageProcessingOutline,
         label: 'Customer',
@@ -43,8 +43,8 @@ const flows: {
       },
     ],
     link: {
-      label: 'Zapier integration guide',
-      to: '/blog/send-sms-when-new-row-is-added-to-google-sheets-using-zapier',
+      label: 'Send with the REST API',
+      to: '/developers#code-examples',
     },
   },
   {
@@ -58,11 +58,11 @@ const flows: {
         detail: 'New row',
       },
       { image: '/img/zapier-logo.svg', label: 'Zapier', detail: 'Automation' },
-      { icon: mdiCellphoneMessage, label: 'httpSMS', detail: 'Send SMS' },
+      { icon: mdiCellphoneMessage, label: 'SigmaMsg', detail: 'Send SMS' },
     ],
     link: {
-      label: 'Google Sheets walkthrough',
-      to: '/blog/send-sms-when-new-row-is-added-to-google-sheets-using-zapier',
+      label: 'Bulk SMS from a spreadsheet',
+      to: '/features#bulk-sms',
     },
   },
   {
@@ -72,12 +72,12 @@ const flows: {
     steps: [
       { icon: mdiServerOutline, label: 'Your server', detail: 'Any language' },
       { icon: mdiApi, label: 'REST API', detail: 'Outgoing' },
-      { icon: mdiCellphoneMessage, label: 'httpSMS', detail: 'Your phone' },
+      { icon: mdiCellphoneMessage, label: 'SigmaMsg', detail: 'Your phone' },
       { icon: mdiWebhook, label: 'Webhook', detail: 'Incoming events' },
     ],
     link: {
-      label: 'Forward incoming SMS to a webhook',
-      to: '/blog/forward-incoming-sms-from-phone-to-webhook',
+      label: 'Webhook events',
+      to: '/developers#webhooks',
     },
   },
 ]
@@ -94,13 +94,13 @@ const flows: {
         <LandingSectionHeading
           eyebrow="Integrations & automation"
           heading-id="int-title"
-          lead="Connect your workflows with thousands of apps through Zapier, or wire httpSMS straight into your own stack with the API and webhooks."
+          lead="Connect your workflows with thousands of apps through Zapier, or wire SigmaMsg straight into your own stack with the API and webhooks."
         >
           Connect Messaging With the
           <span class="hs-gradient-text">Tools You Already Use.</span>
         </LandingSectionHeading>
         <p v-reveal="80" class="hs-int-note">
-          Zapier connects through its Webhooks step and the httpSMS HTTP API.
+          Zapier connects through its Webhooks step and the SigmaMsg HTTP API.
           There is no separate Zapier app to install.
         </p>
       </div>

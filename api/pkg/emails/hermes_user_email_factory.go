@@ -29,16 +29,16 @@ func (factory *hermesUserEmailFactory) APIKeyRotated(emailAddress string, timest
 	email := hermes.Email{
 		Body: hermes.Body{
 			Intros: []string{
-				fmt.Sprintf("This is a confirmation email that your httpSMS API Key has been successfully rotated at %s.", timestamp.In(location).Format(time.RFC1123)),
+				fmt.Sprintf("This is a confirmation email that your %s API Key has been successfully rotated at %s.", factory.config.AppName, timestamp.In(location).Format(time.RFC1123)),
 			},
 			Actions: []hermes.Action{
 				{
-					Instructions: "You can see your new API key in the httpSMS settings page.",
+					Instructions: fmt.Sprintf("You can see your new API key in the %s settings page.", factory.config.AppName),
 					Button: hermes.Button{
 						Color:     "#329ef4",
 						TextColor: "#FFFFFF",
-						Text:      "httpSMS Settings",
-						Link:      "https://httpsms.com/settings/",
+						Text:      fmt.Sprintf("%s Settings", factory.config.AppName),
+						Link:      factory.config.link("/settings/"),
 					},
 				},
 			},
@@ -62,7 +62,7 @@ func (factory *hermesUserEmailFactory) APIKeyRotated(emailAddress string, timest
 
 	return &Email{
 		ToEmail: emailAddress,
-		Subject: "Your httpSMS API Key has been rotated successfully",
+		Subject: fmt.Sprintf("Your %s API Key has been rotated successfully", factory.config.AppName),
 		HTML:    html,
 		Text:    text,
 	}, nil
@@ -83,7 +83,7 @@ func (factory *hermesUserEmailFactory) UsageLimitExceeded(user *entities.User, u
 						Color:     "#329ef4",
 						TextColor: "#FFFFFF",
 						Text:      "UPGRADE YOUR PLAN",
-						Link:      "https://httpsms.com/billing",
+						Link:      factory.config.link("/billing"),
 					},
 				},
 			},
@@ -129,7 +129,7 @@ func (factory *hermesUserEmailFactory) UsageLimitAlert(user *entities.User, usag
 						Color:     "#329ef4",
 						TextColor: "#FFFFFF",
 						Text:      "UPGRADE YOUR PLAN",
-						Link:      "https://httpsms.com/billing",
+						Link:      factory.config.link("/billing"),
 					},
 				},
 			},
@@ -182,19 +182,19 @@ func (factory *hermesUserEmailFactory) PhoneDead(user *entities.User, lastHeartb
 			},
 			Actions: []hermes.Action{
 				{
-					Instructions: "Check your heartbeat events on httpSMS",
+					Instructions: fmt.Sprintf("Check your heartbeat events on %s", factory.config.AppName),
 					Button: hermes.Button{
 						Color:     "#329ef4",
 						TextColor: "#FFFFFF",
 						Text:      "HEARTBEATS",
-						Link:      fmt.Sprintf("https://httpsms.com/heartbeats/%s", owner),
+						Link:      factory.config.link(fmt.Sprintf("/heartbeats/%s", owner)),
 					},
 				},
 			},
 			Title:     "Hey,",
 			Signature: "Cheers",
 			Outros: []string{
-				fmt.Sprintf("Don't hesitate to contact us by replying to this email. You can disable this email notification on https://httpsms.com/settings/#email-notifications"),
+				fmt.Sprintf("You can disable this email notification on %s", factory.config.link("/settings/#email-notifications")),
 			},
 		},
 	}

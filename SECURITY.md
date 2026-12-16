@@ -2,7 +2,7 @@
 
 ## Supported Versions
 
-As of today, I only support the latest version of httpSMS in the `main` branch of github. Please make sure you stay up-to-date.
+Only the latest version of SigmaMsg on the `main` branch is supported. Please make sure you stay up to date.
 
 | Version | Supported          |
 | ------- | ------------------ |
@@ -10,4 +10,4 @@ As of today, I only support the latest version of httpSMS in the `main` branch o
 
 ## Reporting a Vulnerability
 
-Please report severe security issues privately via arnold@httpsms.com or by sending me a private message on [Discord](https://discord.gg/kGk8HVqeEZ).
+Please report security issues privately by opening a private security advisory on this repository (**Security** tab, then **Report a vulnerability**). Do not open a public issue for a vulnerability.

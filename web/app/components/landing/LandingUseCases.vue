@@ -27,7 +27,7 @@ const useCases: UseCase[] = [
     icon: mdiBellRingOutline,
     title: 'Alerts & notifications',
     text: 'Send login codes, order updates and system alerts from your own backend with a single POST /v1/messages/send request.',
-    uses: ['REST API', 'JavaScript & Go SDKs'],
+    uses: ['REST API', 'Code examples'],
     preview: [{ from: 'out', text: 'Your login code is 482913' }],
     link: { label: 'See the code examples', to: '/developers#code-examples' },
   },
@@ -93,7 +93,7 @@ const useCases: UseCase[] = [
         eyebrow="Use cases"
         heading-id="use-cases-title"
         align="center"
-        lead="Common ways teams put httpSMS to work, and the features each one relies on."
+        lead="Common ways teams put SigmaMsg to work, and the features each one relies on."
       >
         One gateway.
         <span class="hs-gradient-text">Many ways to use it.</span>

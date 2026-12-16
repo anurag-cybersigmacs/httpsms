@@ -45,7 +45,7 @@ function unreadBadge(
 function onInstallApp() {
   notificationsStore.addNotification({
     type: 'info',
-    message: 'Downloading the httpSMS Android App',
+    message: 'Downloading the SigmaMsg Android App',
   })
 }
 
@@ -130,14 +130,6 @@ function threadAvatarInitial(thread: EntitiesMessageThread): string {
     >
       <p>
         Install the mobile app on your Android phone to start sending messages.
-        You can also
-        <a
-          href="https://discord.gg/kGk8HVqeEZ"
-          target="_blank"
-          class="text-decoration-none hover:text-decoration-underline"
-          >message us on Discord</a
-        >
-        to help set things up.
       </p>
       <v-btn
         color="primary"

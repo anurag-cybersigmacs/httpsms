@@ -6,7 +6,7 @@ definePageMeta({
 
 const appStore = useAppStore()
 
-const title = 'httpSMS: turn your Android phone into a programmable SMS gateway'
+const title = `${appStore.appData.name}: turn your Android phone into a programmable SMS gateway`
 const description =
   'Send, receive, schedule and automate SMS through your own Android phone with a secure HTTP API, webhooks, bulk CSV uploads and optional end-to-end encryption. Open source.'
 
@@ -17,7 +17,7 @@ useSeoMeta({
   ogDescription: description,
   ogType: 'website',
   ogUrl: appStore.appData.url || undefined,
-  ogImage: 'https://httpsms.com/header.png',
+  ogImage: `${appStore.appData.url}/header.png`,
   twitterCard: 'summary_large_image',
   twitterTitle: 'Your Phone. Your Network. Your SMS Infrastructure.',
   twitterDescription: description,
@@ -30,7 +30,7 @@ useHead({
       innerHTML: JSON.stringify({
         '@context': 'https://schema.org',
         '@type': 'SoftwareApplication',
-        name: 'httpSMS',
+        name: appStore.appData.name,
         applicationCategory: 'CommunicationApplication',
         operatingSystem: 'Android 9+',
         description,
@@ -45,13 +45,10 @@ useHead({
 
 <template>
   <div class="hs-home">
-    <BlackFridayBanner />
     <LandingHero />
     <LandingFacts />
     <LandingHowItWorks />
     <LandingExplore />
-    <LandingPricing v-if="appStore.billingEnabled" />
-    <LandingTestimonials />
     <LandingFinalCta />
   </div>
 </template>

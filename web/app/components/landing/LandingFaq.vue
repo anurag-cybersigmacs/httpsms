@@ -1,12 +1,11 @@
 <script setup lang="ts">
-import { mdiPlus, mdiEmailOutline, mdiForumOutline } from '@mdi/js'
+import { mdiPlus, mdiCodeBraces, mdiShieldLockOutline } from '@mdi/js'
 
 withDefaults(defineProps<{ headingTag?: 'h1' | 'h2' }>(), {
   headingTag: 'h2',
 })
 
 const appStore = useAppStore()
-const docsUrl = computed(() => appStore.appData.documentationUrl)
 
 interface Faq {
   id: string
@@ -34,7 +33,7 @@ const faqs = computed<Faq[]>(() => [
     question: 'Can I send unlimited messages per month?',
     answer: appStore.billingEnabled
       ? [
-          'We have plans for up to 200,000 SMS messages per month. If you need more, send us an email and we will create a custom plan for you.',
+          'Plans go up to 200,000 SMS messages per month. In practice you are also limited by the SMS allowance of your mobile plan and by the send rate you choose for each phone.',
         ]
       : [
           'Yes. There is no monthly message limit on this installation. In practice you are limited by the SMS allowance of your mobile plan and by the send rate you choose for each phone.',
@@ -49,9 +48,9 @@ const faqs = computed<Faq[]>(() => [
   },
   {
     id: 'how',
-    question: 'How does httpSMS work?',
+    question: 'How does SigmaMsg work?',
     answer: [
-      'Your application calls the httpSMS API. The platform queues the message and notifies the Android app on your phone, which sends it as a normal SMS through your SIM card and reports the status back.',
+      'Your application calls the SigmaMsg API. The platform queues the message and notifies the Android app on your phone, which sends it as a normal SMS through your SIM card and reports the status back.',
       'Messages your phone receives are uploaded to the platform, shown in the dashboard and forwarded to your webhooks.',
     ],
   },
@@ -78,9 +77,9 @@ const faqs = computed<Faq[]>(() => [
   },
   {
     id: 'bulk',
-    question: 'Does httpSMS support bulk messaging?',
+    question: 'Does SigmaMsg support bulk messaging?',
     answer: [
-      'Yes. Upload a CSV or Excel file with up to 1,000 messages from the Bulk Messages page, or call POST /v1/messages/bulk-send from your code. Templates are available in the bulk SMS section of this page.',
+      'Yes. Upload a CSV or Excel file with up to 1,000 messages from the Bulk Messages page, or call POST /v1/messages/bulk-send from your code. CSV and Excel templates are available on the Bulk Messages page and in the bulk SMS section of the Features page.',
     ],
   },
   {
@@ -92,17 +91,17 @@ const faqs = computed<Faq[]>(() => [
   },
   {
     id: 'open-source',
-    question: 'Is httpSMS open source?',
+    question: 'Is SigmaMsg open source?',
     answer: [
-      'Yes. The API, the Android app and the web dashboard are open source under the AGPL-3.0 license. You can review the code, run your own instance and contribute on GitHub.',
+      'Yes. The API, the Android app and the web dashboard are open source under the AGPL-3.0 license. You can review the code, change it and run your own instance.',
     ],
   },
   {
     id: 'encryption',
     question: 'How does message encryption work?',
     answer: [
-      'Set an encryption passphrase in the Android app. Before calling the API, encrypt the message with the same passphrase using AES-256 (the JavaScript and Go SDKs include helpers) and set encrypted to true. The phone decrypts the text just before sending it, and encrypts messages it receives before uploading them.',
-      'The SMS itself still travels over the mobile network as a regular text message, which httpSMS cannot encrypt.',
+      'Set an encryption passphrase in the Android app. Before calling the API, encrypt the message with the same passphrase using AES-256 and set encrypted to true. The phone decrypts the text just before sending it, and encrypts messages it receives before uploading them.',
+      'The SMS itself still travels over the mobile network as a regular text message, which SigmaMsg cannot encrypt.',
     ],
   },
   {
@@ -124,7 +123,7 @@ const faqs = computed<Faq[]>(() => [
     id: 'docs',
     question: 'Where can I find API documentation?',
     answer: [
-      `Guides for setup, features and webhooks are at ${docsUrl.value}, and the API reference lists every endpoint with its parameters and responses.`,
+      'The Developers page shows how to authenticate, send your first message and receive webhook events, with ready-to-run examples for JavaScript, Python, Go and cURL that already point at this server.',
     ],
   },
 ])
@@ -148,33 +147,17 @@ function toggle(id: string) {
           Frequently asked questions
         </LandingSectionHeading>
         <p v-reveal="60" class="hs-faq-help">
-          Can't find what you are looking for? Ask the community or read the
-          full documentation.
+          Can't find what you are looking for? The developer hub and the
+          platform overview go into more detail.
         </p>
         <div v-reveal="100" class="hs-faq-contact">
-          <a href="mailto:arnold@httpsms.com" class="hs-chip">
-            <LandingIcon :path="mdiEmailOutline" /> Send us an email
-          </a>
-          <a
-            href="https://discord.gg/kGk8HVqeEZ"
-            class="hs-chip"
-            target="_blank"
-            rel="noopener"
-          >
-            <LandingIcon :path="mdiForumOutline" /> Ask on Discord
-          </a>
-        </div>
-        <div v-reveal="140" class="hs-faq-docs">
-          <a :href="docsUrl" class="hs-link" target="_blank" rel="noopener"
-            >Documentation</a
-          >
-          <a
-            href="https://api.httpsms.com/index.html"
-            class="hs-link"
-            target="_blank"
-            rel="noopener"
-            >API reference</a
-          >
+          <NuxtLink to="/developers" class="hs-chip">
+            <LandingIcon :path="mdiCodeBraces" /> Developer hub
+          </NuxtLink>
+          <NuxtLink to="/platform#privacy" class="hs-chip">
+            <LandingIcon :path="mdiShieldLockOutline" /> Privacy &amp;
+            encryption
+          </NuxtLink>
         </div>
       </div>
 
@@ -256,13 +239,6 @@ function toggle(id: string) {
   .hs-chip:hover {
     border-color: rgb(0 212 255 / 45%);
   }
-}
-
-.hs-faq-docs {
-  display: flex;
-  gap: 20px;
-  margin-top: 22px;
-  font-size: 14.5px;
 }
 
 .hs-faq-list {

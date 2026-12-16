@@ -4,7 +4,7 @@ import { mdiViewGridPlusOutline } from '@mdi/js'
 definePageMeta({ layout: 'website' })
 
 useSitePageSeo({
-  title: 'Features: bulk SMS, scheduling and device control - httpSMS',
+  title: 'Features: bulk SMS, scheduling and device control - SigmaMsg',
   description:
     'Send bulk SMS from CSV or Excel files, schedule messages, control your send rate, connect several Android phones and get alerted when a phone goes offline.',
   path: '/features',

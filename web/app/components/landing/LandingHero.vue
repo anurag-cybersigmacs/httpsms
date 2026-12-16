@@ -6,16 +6,14 @@ import {
   mdiAndroid,
   mdiCodeBraces,
   mdiShieldLockOutline,
-  mdiPlayCircleOutline,
+  mdiCellphoneArrowDown,
   mdiCellphone,
   mdiApi,
   mdiServerNetwork,
   mdiAccountCircleOutline,
-  mdiClose,
 } from '@mdi/js'
 
 const appStore = useAppStore()
-const showVideo = ref(false)
 
 const indicators = [
   { icon: mdiSourceBranch, label: 'Open Source' },
@@ -76,21 +74,20 @@ const flow = [
             Get Started Free
             <LandingIcon class="hs-btn-arrow" :path="mdiArrowRight" />
           </NuxtLink>
-          <a
-            :href="appStore.appData.documentationUrl"
-            class="hs-btn hs-btn-ghost"
-            target="_blank"
-            rel="noopener"
-          >
+          <NuxtLink to="/developers" class="hs-btn hs-btn-ghost">
             <LandingIcon :path="mdiBookOpenPageVariantOutline" />
-            Explore Documentation
-          </a>
+            Explore the API
+          </NuxtLink>
         </div>
 
-        <button type="button" class="hs-hero-video" @click="showVideo = true">
-          <LandingIcon :path="mdiPlayCircleOutline" />
-          Watch the product demo
-        </button>
+        <a
+          :href="appStore.appData.appDownloadUrl"
+          class="hs-hero-download"
+          download
+        >
+          <LandingIcon :path="mdiCellphoneArrowDown" />
+          Download the Android app
+        </a>
 
         <ul class="hs-hero-indicators" aria-label="Highlights">
           <li v-for="item in indicators" :key="item.label">
@@ -122,34 +119,6 @@ const flow = [
         </li>
       </ol>
     </div>
-
-    <v-dialog v-model="showVideo" max-width="960">
-      <div class="hs-video-dialog">
-        <button
-          type="button"
-          class="hs-video-close"
-          aria-label="Close video"
-          @click="showVideo = false"
-        >
-          <LandingIcon :path="mdiClose" />
-        </button>
-        <iframe
-          v-if="showVideo"
-          src="https://www.youtube-nocookie.com/embed/XTj17RA5txQ?rel=0&modestbranding=1&autoplay=1"
-          title="httpSMS demo video"
-          allow="
-            accelerometer;
-            autoplay;
-            clipboard-write;
-            encrypted-media;
-            gyroscope;
-            picture-in-picture;
-            web-share;
-          "
-          allowfullscreen
-        />
-      </div>
-    </v-dialog>
   </section>
 </template>
 
@@ -267,7 +236,7 @@ const flow = [
   margin-top: 36px;
 }
 
-.hs-hero-video {
+.hs-hero-download {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -279,7 +248,7 @@ const flow = [
   font: inherit;
   font-size: 14.5px;
   font-weight: 500;
-  cursor: pointer;
+  text-decoration: none;
   transition: color 0.25s ease;
 
   svg {
@@ -385,42 +354,6 @@ const flow = [
     rgb(137 91 255 / 10%)
   );
   color: var(--hs-cyan);
-
-  svg {
-    width: 20px;
-    height: 20px;
-  }
-}
-
-.hs-video-dialog {
-  position: relative;
-  overflow: hidden;
-  aspect-ratio: 16 / 9;
-  border: 1px solid var(--hs-line-strong, rgb(154 170 192 / 24%));
-  border-radius: 18px;
-  background: #000;
-
-  iframe {
-    width: 100%;
-    height: 100%;
-    border: 0;
-  }
-}
-
-.hs-video-close {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  z-index: 1;
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  border: 0;
-  border-radius: 50%;
-  background: rgb(0 0 0 / 60%);
-  color: #fff;
-  cursor: pointer;
 
   svg {
     width: 20px;

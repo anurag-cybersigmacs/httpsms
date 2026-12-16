@@ -141,9 +141,9 @@ func (service *DiscordService) createSlashCommand(ctx context.Context, serverID 
 	defer span.End()
 
 	command, _, err := service.client.Application.CreateCommand(ctx, serverID, &discord.CommandCreateRequest{
-		Name:        "httpsms",
+		Name:        "sigmamsg",
 		Type:        1,
-		Description: "Send an SMS via httpsms.com",
+		Description: "Send an SMS via SigmaMsg",
 		Options: []discord.CommandCreateRequestOption{
 			{
 				Name:        "from",

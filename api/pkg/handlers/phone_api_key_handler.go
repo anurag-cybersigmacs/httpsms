@@ -52,7 +52,7 @@ func (h *PhoneAPIKeyHandler) RegisterRoutes(app *fiber.App, middlewares ...fiber
 }
 
 // @Summary      Get the phone API keys of a user
-// @Description  Get list phone API keys which a user has registered on the httpSMS application
+// @Description  Get list phone API keys which a user has registered on the SigmaMsg application
 // @Security	 ApiKeyAuth
 // @Tags         PhoneAPIKeys
 // @Accept       json
@@ -91,7 +91,7 @@ func (h *PhoneAPIKeyHandler) index(c fiber.Ctx) error {
 }
 
 // @Summary      Store phone API key
-// @Description  Creates a new phone API key which can be used to log in to the httpSMS app on your Android phone
+// @Description  Creates a new phone API key which can be used to log in to the SigmaMsg app on your Android phone
 // @Security	 ApiKeyAuth
 // @Tags         PhoneAPIKeys
 // @Accept       json
@@ -179,7 +179,7 @@ func (h *PhoneAPIKeyHandler) delete(c fiber.Ctx) error {
 }
 
 // @Summary      Remove the association of a phone from the phone API key.
-// @Description  You will need to login again to the httpSMS app on your Android phone with a new phone API key.
+// @Description  You will need to login again to the SigmaMsg app on your Android phone with a new phone API key.
 // @Security	 ApiKeyAuth
 // @Tags         PhoneAPIKeys
 // @Accept       json

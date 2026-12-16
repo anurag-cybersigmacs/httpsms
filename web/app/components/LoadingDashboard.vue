@@ -19,9 +19,9 @@ const { mdAndDown } = useDisplay()
               class="mx-auto d-inline-block"
               src="/img/logo.svg"
               style="max-width: 32px"
-              alt="httpSMS Logo"
+              alt="SigmaMsg Logo"
             />
-            Loading the httpSMS dashboard
+            Loading the SigmaMsg dashboard
           </h2>
           <v-progress-circular
             indeterminate

@@ -23,7 +23,7 @@ definePageMeta({
 })
 
 useHead({
-  title: 'Contacts - httpSMS',
+  title: 'Contacts - SigmaMsg',
 })
 
 const contactsStore = useContactsStore()
@@ -249,13 +249,13 @@ onBeforeUnmount(() => {
             </div>
           </div>
           <p class="text-medium-emphasis mb-6">
-            Use httpSMS as a lightweight CRM by adding your contacts here. Your
+            Use SigmaMsg as a lightweight CRM by adding your contacts here. Your
             message threads will show contact names instead of phone numbers,
             making conversations easier to recognize and manage. Add contacts
             individually, or fill in our
             <a
               class="text-decoration-none hover:text-decoration-underline"
-              href="/templates/httpsms-contacts.csv"
+              href="/templates/sigmamsg-contacts.csv"
               download
               >CSV template</a
             >
@@ -481,7 +481,7 @@ onBeforeUnmount(() => {
             Download the
             <a
               class="text-decoration-none hover:text-decoration-underline"
-              href="/templates/httpsms-contacts.csv"
+              href="/templates/sigmamsg-contacts.csv"
               download
               >CSV template</a
             >, fill it in and upload it here. Separate multiple emails or phone

@@ -10,6 +10,8 @@ import {
   mdiServerSecurity,
 } from '@mdi/js'
 
+const appStore = useAppStore()
+
 const layers = [
   {
     id: 'transport',
@@ -34,8 +36,8 @@ const layers = [
     icon: mdiSignalCellular3,
     tag: 'Carrier network',
     title: 'The last hop is a standard SMS',
-    text: 'Between your SIM and the recipient, the text travels over the mobile network like any other SMS. That hop is not end-to-end encrypted by httpSMS or anyone else.',
-    status: 'Not encrypted by httpSMS',
+    text: 'Between your SIM and the recipient, the text travels over the mobile network like any other SMS. That hop is not end-to-end encrypted by SigmaMsg or anyone else.',
+    status: 'Not encrypted by SigmaMsg',
     tone: 'amber',
   },
 ]
@@ -118,16 +120,17 @@ const controls = [
         <div v-reveal="120" class="hs-privacy-cta hs-glass">
           <p class="hs-mono">AES-256-CFB · SHA-256 key · new IV per message</p>
           <p>
-            Set a passphrase in the Android app, then use the JavaScript or Go
-            SDK helpers to encrypt before you send.
+            Set a passphrase in the Android app, then encrypt the content with
+            the same passphrase and send it with encrypted set to true.
           </p>
-          <NuxtLink
-            to="/blog/end-to-end-encryption-to-sms-messages"
+          <a
+            :href="appStore.appData.appDownloadUrl"
             class="hs-btn hs-btn-ghost hs-btn-sm"
+            download
           >
-            Set up end-to-end encryption
+            Get the Android app
             <LandingIcon class="hs-btn-arrow" :path="mdiArrowRight" />
-          </NuxtLink>
+          </a>
         </div>
       </div>
     </div>

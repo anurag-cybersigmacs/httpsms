@@ -116,7 +116,7 @@ func (service *EntitlementService) CheckAdditional(
 		return &EntitlementCheckResult{
 			Allowed: false,
 			Message: fmt.Sprintf(
-				"Upgrade your plan to create more than [%d] %s. Visit https://httpsms.com/pricing for details.",
+				"Upgrade your plan to create more than [%d] %s. Visit the billing page for details.",
 				limit,
 				formatEntityName(entityName, true),
 			),

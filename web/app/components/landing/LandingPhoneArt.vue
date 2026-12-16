@@ -23,7 +23,7 @@ withDefaults(
         <div class="hs-phone-art-header">
           <span class="hs-phone-art-avatar">SMS</span>
           <span>
-            <strong>httpSMS Gateway</strong>
+            <strong>SigmaMsg Gateway</strong>
             <small><i /> Online · SIM 1</small>
           </span>
         </div>

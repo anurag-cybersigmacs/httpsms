@@ -460,7 +460,7 @@ func (h *MessageHandler) Get(c fiber.Ctx) error {
 
 // PostCallMissed registers a missed phone call
 // @Summary      Register a missed call event on the mobile phone
-// @Description  This endpoint is called by the httpSMS android app to register a missed call event on the mobile phone.
+// @Description  This endpoint is called by the SigmaMsg android app to register a missed call event on the mobile phone.
 // @Security	 ApiKeyAuth
 // @Tags         Messages
 // @Accept       json

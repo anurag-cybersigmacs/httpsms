@@ -1,13 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SigmaMsg logo: a chat bubble with a sigma. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="124dp"
-    android:height="124dp"
-    android:viewportWidth="124"
-    android:viewportHeight="124">
-  <path
-      android:pathData="M55.75,27.16C52.53,21.61 44.47,21.61 41.25,27.16L6.13,87.53C2.91,93.07 6.94,100 13.38,100H40.8C38.04,97.59 37.02,93.43 39.11,89.86L65.7,44.27L55.75,27.16Z"
-      android:fillColor="#80EEC0"
-      android:fillType="evenOdd"/>
-  <path
-      android:pathData="M78,40.4C80.67,35.87 87.33,35.87 90,40.4L119.06,89.8C121.73,94.33 118.39,100 113.06,100H54.94C49.61,100 46.27,94.33 48.94,89.8L78,40.4Z"
-      android:fillColor="#00DC82"/>
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="64dp"
+    android:height="64dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <group
+        android:translateX="0"
+        android:translateY="0"
+        android:scaleX="1"
+        android:scaleY="1">
+        <path android:pathData="M18,6H46A14,14 0,0 1,60 20V36A14,14 0,0 1,46 50H28L17.3,58.4C16.2,59.3 14.6,58.4 14.9,57L18,50A14,14 0,0 1,4 36V20A14,14 0,0 1,18 6Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="6"
+                android:startY="6"
+                android:endX="58"
+                android:endY="58">
+                <item android:offset="0" android:color="#FF00D4FF" />
+                <item android:offset="0.5" android:color="#FF367CFF" />
+                <item android:offset="1" android:color="#FF895BFF" />
+            </gradient>
+        </aapt:attr>
+        </path>
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M21,14H43V20H30.5L37.5,28L30.5,36H43V42H21V37.5L29,28L21,18.5Z" />
+    </group>
 </vector>

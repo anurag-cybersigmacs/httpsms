@@ -6,8 +6,10 @@ import {
   mdiSitemapOutline,
   mdiLightbulbOnOutline,
   mdiHelpCircleOutline,
-  mdiPost,
+  mdiCellphoneArrowDown,
 } from '@mdi/js'
+
+const appStore = useAppStore()
 
 interface ExploreCard {
   path: string
@@ -43,7 +45,7 @@ const cards: ExploreCard[] = [
     accent: '137 91 255',
     kicker: 'Developers',
     title: 'Developer hub',
-    text: 'Official JavaScript and Go SDKs, a REST API for every resource, and webhooks that push events to your app as they happen.',
+    text: 'Code examples for JavaScript, Python, Go and cURL, a REST API for every resource, and webhooks that push events to your app as they happen.',
     cta: 'Open the developer hub',
     links: [
       { label: 'Code examples', hash: '#code-examples' },
@@ -91,7 +93,7 @@ const cards: ExploreCard[] = [
   >
     <div class="hs-container">
       <LandingSectionHeading
-        eyebrow="Explore httpSMS"
+        eyebrow="Explore SigmaMsg"
         heading-id="explore-title"
         align="center"
         lead="Everything a messaging stack needs, running on hardware you already own. Pick where you want to start."
@@ -149,11 +151,11 @@ const cards: ExploreCard[] = [
           <span><strong>FAQ</strong> Answers to common questions</span>
           <LandingIcon class="hs-explore-arrow" :path="mdiArrowRight" />
         </NuxtLink>
-        <NuxtLink to="/blog">
-          <LandingIcon :path="mdiPost" />
-          <span><strong>Blog</strong> Step-by-step guides and tutorials</span>
+        <a :href="appStore.appData.appDownloadUrl" download>
+          <LandingIcon :path="mdiCellphoneArrowDown" />
+          <span><strong>Android app</strong> Download the gateway APK</span>
           <LandingIcon class="hs-explore-arrow" :path="mdiArrowRight" />
-        </NuxtLink>
+        </a>
       </div>
     </div>
   </section>

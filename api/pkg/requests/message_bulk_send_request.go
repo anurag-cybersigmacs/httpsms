@@ -21,7 +21,7 @@ type MessageBulkSend struct {
 	// Attachments are optional. When you provide a list of attachments, the message will be sent out as an MMS
 	Attachments []string `json:"attachments" validate:"optional"`
 
-	// Encrypted is used to determine if the content is end-to-end encrypted. Make sure to set the encryption key on the httpSMS mobile app
+	// Encrypted is used to determine if the content is end-to-end encrypted. Make sure to set the encryption key on the SigmaMsg mobile app
 	Encrypted bool `json:"encrypted" example:"false" validate:"optional"`
 
 	// RequestID is an optional parameter used to track a request from the client's perspective

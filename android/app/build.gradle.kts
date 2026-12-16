@@ -17,9 +17,9 @@ val gitCommitCount = providers.exec {
 }.standardOutput.asText.map { it.trim() }
 
 // Self-hosting settings, set in gradle.properties or with -P on the command line.
-// The defaults match the hosted httpsms.com service.
-val httpsmsServerUrl = providers.gradleProperty("httpsms.serverUrl").getOrElse("https://api.httpsms.com").trimEnd('/')
-val httpsmsWebUrl = providers.gradleProperty("httpsms.webUrl").getOrElse("https://httpsms.com").trimEnd('/')
+// The defaults point at the SigmaMsg server.
+val httpsmsServerUrl = providers.gradleProperty("httpsms.serverUrl").getOrElse("https://sms.cybersigmacs.com").trimEnd('/')
+val httpsmsWebUrl = providers.gradleProperty("httpsms.webUrl").getOrElse("https://sms.cybersigmacs.com").trimEnd('/')
 // Crash reports and debug logs are only sent when you set your own Sentry DSN or Axiom token.
 val sentryDsn = providers.gradleProperty("httpsms.sentryDsn").getOrElse("").trim()
 val axiomToken = providers.gradleProperty("httpsms.axiomToken").getOrElse("").trim()

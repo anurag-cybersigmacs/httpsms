@@ -36,7 +36,7 @@ definePageMeta({
 })
 
 useHead({
-  title: 'Settings - httpSMS',
+  title: 'Settings - SigmaMsg',
 })
 
 const config = useRuntimeConfig()
@@ -319,7 +319,9 @@ async function deleteWebhook(id: string) {
 }
 
 // ---------------------------------------------------------------------------
-// Discord
+// Discord: needs your own Discord bot, so it is hidden until one is configured.
+const discordEnabled = Boolean(config.public.discordClientId)
+const discordBotUrl = `https://discord.com/api/oauth2/authorize?client_id=${encodeURIComponent(String(config.public.discordClientId))}&permissions=2147485760&scope=bot%20applications.commands`
 // ---------------------------------------------------------------------------
 const loadingDiscordIntegrations = ref(true)
 const discords = ref<EntitiesDiscord[]>([])
@@ -811,7 +813,7 @@ onMounted(async () => {
   await Promise.all([authStore.loadUser(), phonesStore.loadPhones()])
   syncEmailNotifications()
   loadWebhooks()
-  loadDiscordIntegrations()
+  if (discordEnabled) loadDiscordIntegrations()
   loadSendSchedules()
   if (route.hash) {
     nextTick(() => {
@@ -885,7 +887,7 @@ onMounted(async () => {
             <p class="text-medium-emphasis">
               Use your API Key in the <v-code>x-api-key</v-code> HTTP Header
               when sending requests to
-              <v-code>https://api.httpsms.com</v-code> endpoints.
+              <v-code>{{ config.public.apiBaseUrl }}</v-code> endpoints.
             </p>
             <div v-if="apiKey === ''" class="mb-n9 pl-3 pt-5">
               <VProgressCircular
@@ -935,7 +937,7 @@ onMounted(async () => {
                       <a
                         class="text-decoration-none hover:text-decoration-underline"
                         :href="config.public.appDownloadUrl"
-                        >httpSMS app</a
+                        >SigmaMsg app</a
                       >
                       on your Android phone to login.
                     </p>
@@ -953,10 +955,7 @@ onMounted(async () => {
                   </VCardActions>
                 </VCard>
               </VDialog>
-              <VBtn
-                v-if="lgAndUp"
-                class="ml-4"
-                :href="config.public.appDocumentationUrl"
+              <VBtn v-if="lgAndUp" class="ml-4" to="/developers"
                 >Documentation</VBtn
               >
               <VSpacer />
@@ -978,7 +977,7 @@ onMounted(async () => {
                   >
                   <VCardText class="text-medium-emphasis">
                     You will have to logout and login again on the
-                    <b>httpSMS</b> Android app with your new API key after you
+                    <b>SigmaMsg</b> Android app with your new API key after you
                     rotate it.
                   </VCardText>
                   <VCardActions class="pb-4">
@@ -1063,65 +1062,64 @@ onMounted(async () => {
                 <VIcon start :icon="mdiLinkVariant" />
                 Add webhook
               </VBtn>
-              <VBtn
-                v-if="lgAndUp"
-                class="ml-4"
-                href="https://docs.httpsms.com/webhooks/introduction"
+              <VBtn v-if="lgAndUp" class="ml-4" to="/developers#webhooks"
                 >Documentation</VBtn
               >
             </div>
 
             <!-- Discord Integration -->
-            <h5 id="discord-settings" class="text-headline-large mb-3 mt-12">
-              Discord Integration
-            </h5>
-            <p class="text-medium-emphasis">
-              Send and receive SMS messages without leaving your discord server
-              with the httpSMS discord app using the
-              <v-code>/httpsms</v-code> command.
-            </p>
-            <div v-if="loadingDiscordIntegrations">
-              <VProgressCircular
-                :size="60"
-                :width="2"
-                color="primary"
-                class="mb-4"
-                indeterminate
-              />
-            </div>
-            <VTable v-else-if="discords.length" class="mb-4">
-              <thead>
-                <tr class="text-uppercase text-title-medium">
-                  <th class="text-left">Name</th>
-                  <th class="text-left">Server ID</th>
-                  <th class="text-left">Channel ID</th>
-                  <th class="text-center">Action</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr v-for="discord in discords" :key="discord.id">
-                  <td class="text-left">{{ discord.name }}</td>
-                  <td class="text-left">{{ discord.server_id }}</td>
-                  <td class="text-left">{{ discord.incoming_channel_id }}</td>
-                  <td class="text-center">
-                    <VBtn
-                      :icon="mdAndDown"
-                      size="small"
-                      color="info"
-                      :disabled="updatingDiscord"
-                      @click.prevent="onDiscordEdit(discord.id)"
-                    >
-                      <VIcon size="small" :icon="mdiSquareEditOutline" />
-                      <span v-if="!mdAndDown" class="ml-1">Edit</span>
-                    </VBtn>
-                  </td>
-                </tr>
-              </tbody>
-            </VTable>
-            <VBtn color="primary" @click="onDiscordCreate">
-              <VIcon start :icon="mdiConnection" />
-              Add Discord Integration
-            </VBtn>
+            <template v-if="discordEnabled">
+              <h5 id="discord-settings" class="text-headline-large mb-3 mt-12">
+                Discord Integration
+              </h5>
+              <p class="text-medium-emphasis">
+                Send and receive SMS messages without leaving your discord
+                server with the SigmaMsg discord app using the
+                <v-code>/sigmamsg</v-code> command.
+              </p>
+              <div v-if="loadingDiscordIntegrations">
+                <VProgressCircular
+                  :size="60"
+                  :width="2"
+                  color="primary"
+                  class="mb-4"
+                  indeterminate
+                />
+              </div>
+              <VTable v-else-if="discords.length" class="mb-4">
+                <thead>
+                  <tr class="text-uppercase text-title-medium">
+                    <th class="text-left">Name</th>
+                    <th class="text-left">Server ID</th>
+                    <th class="text-left">Channel ID</th>
+                    <th class="text-center">Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="discord in discords" :key="discord.id">
+                    <td class="text-left">{{ discord.name }}</td>
+                    <td class="text-left">{{ discord.server_id }}</td>
+                    <td class="text-left">{{ discord.incoming_channel_id }}</td>
+                    <td class="text-center">
+                      <VBtn
+                        :icon="mdAndDown"
+                        size="small"
+                        color="info"
+                        :disabled="updatingDiscord"
+                        @click.prevent="onDiscordEdit(discord.id)"
+                      >
+                        <VIcon size="small" :icon="mdiSquareEditOutline" />
+                        <span v-if="!mdAndDown" class="ml-1">Edit</span>
+                      </VBtn>
+                    </td>
+                  </tr>
+                </tbody>
+              </VTable>
+              <VBtn color="primary" @click="onDiscordCreate">
+                <VIcon start :icon="mdiConnection" />
+                Add Discord Integration
+              </VBtn>
+            </template>
 
             <!-- Phones -->
             <h5 id="phones" class="text-headline-large mb-3 mt-12">Phones</h5>
@@ -1181,12 +1179,8 @@ onMounted(async () => {
             <p class="text-medium-emphasis">
               Create availability schedules and attach them to each phone.
               Outgoing messages sent outside the schedule window are queued and
-              delivered when the schedule opens according to your
-              <a
-                class="text-decoration-none"
-                href="https://docs.httpsms.com/features/outgoing-message-queue#id-3.-send-schedule-window"
-                >configured send rate</a
-              >.
+              delivered when the schedule opens according to your configured
+              send rate.
             </p>
             <div v-if="loadingSendSchedules">
               <VProgressCircular
@@ -1244,12 +1238,6 @@ onMounted(async () => {
                 <VIcon start :icon="mdiCalendarClock" />
                 Create Send Schedule
               </VBtn>
-              <VBtn
-                v-if="lgAndUp"
-                class="ml-4"
-                href="https://docs.httpsms.com/features/outgoing-message-queue"
-                >Documentation</VBtn
-              >
             </div>
 
             <!-- Email Notifications -->
@@ -1257,7 +1245,7 @@ onMounted(async () => {
               Email Notifications
             </h5>
             <p class="text-medium-emphasis">
-              Manage the email notifications which you receive from httpSMS.
+              Manage the email notifications which you receive from SigmaMsg.
               Feel free to turn on/off individual notifications anytime so you
               don't get overloaded with emails
             </p>
@@ -1331,16 +1319,16 @@ onMounted(async () => {
             </h5>
             <p v-if="hasActiveSubscription" class="text-medium-emphasis">
               You cannot delete your account because you have an active
-              subscription on httpSMS.
+              subscription on SigmaMsg.
               <NuxtLink class="text-decoration-none" to="/billing"
                 >Cancel your subscription</NuxtLink
               >
               before deleting your account.
             </p>
             <p v-else class="text-medium-emphasis">
-              You can delete all your data on httpSMS by clicking the button
+              You can delete all your data on SigmaMsg by clicking the button
               below. This action is <b>irreversible</b> and all your data will
-              be permanently deleted from the httpSMS database instantly and it
+              be permanently deleted from the SigmaMsg database instantly and it
               cannot be recovered.
             </p>
             <VBtn
@@ -1356,12 +1344,12 @@ onMounted(async () => {
             <VDialog v-model="showDeleteAccountDialog" max-width="600px">
               <VCard>
                 <VCardTitle class="text-center"
-                  >Delete your httpSMS account</VCardTitle
+                  >Delete your SigmaMsg account</VCardTitle
                 >
                 <VCardText class="mt-2 text-center text-medium-emphasis">
                   Are you sure you want to delete your account? This action is
                   <b>irreversible</b> and all your data will be permanently
-                  deleted from the httpSMS database instantly.
+                  deleted from the SigmaMsg database instantly.
                 </VCardText>
                 <VCardActions>
                   <VBtn
@@ -1418,7 +1406,7 @@ onMounted(async () => {
                 persistent-hint
                 :error="errorMessages.has('url')"
                 :error-messages="errorMessages.get('url')"
-                hint="A POST request will be sent to this URL every time an event is triggered in httpSMS."
+                hint="A POST request will be sent to this URL every time an event is triggered in SigmaMsg."
                 placeholder="https://example.com/webhook"
               />
               <VTextField
@@ -1432,7 +1420,7 @@ onMounted(async () => {
                 placeholder="******************"
                 :error="errorMessages.has('signing_key')"
                 :error-messages="errorMessages.get('signing_key')"
-                hint="The signing key is used to verify the webhook is sent from httpSMS."
+                hint="The signing key is used to verify the webhook is sent from SigmaMsg."
               />
               <VSelect
                 v-model="activeWebhook.events"
@@ -1446,7 +1434,7 @@ onMounted(async () => {
                 density="compact"
                 :error="errorMessages.has('events')"
                 :error-messages="errorMessages.get('events')"
-                hint="Select multiple httpSMS events to watch for"
+                hint="Select multiple SigmaMsg events to watch for"
                 persistent-hint
               />
               <VSelect
@@ -1510,7 +1498,7 @@ onMounted(async () => {
           <VRow>
             <VCol class="pt-8">
               <p class="mt-n4 text-body-1">
-                Click the button below to add the httpSMS bot to your discord
+                Click the button below to add the SigmaMsg bot to your discord
                 server. You need to do this so we can have permission to send
                 and receive messages on your discord server.
               </p>
@@ -1518,7 +1506,7 @@ onMounted(async () => {
                 color="#5865f2"
                 class="mb-6"
                 target="_blank"
-                href="https://discord.com/api/oauth2/authorize?client_id=1095780203256627291&permissions=2147485760&scope=bot%20applications.commands"
+                :href="discordBotUrl"
               >
                 <VIcon start :icon="mdiConnection" />
                 Add Discord Bot

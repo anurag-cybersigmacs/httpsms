@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/tls"
 	"fmt"
+	"html/template"
 	"log"
 	"net/http"
 	"os"
@@ -1035,6 +1036,8 @@ func (container *Container) WebhookService() (service *services.WebhookService) 
 		},
 		container.WebhookRepository(),
 		container.EventDispatcher(),
+		os.Getenv("APP_URL"),
+		os.Getenv("APP_NAME"),
 	)
 }
 
@@ -1818,16 +1821,17 @@ func (container *Container) RegisterEventRoutes() {
 // RegisterSwaggerRoutes registers routes for swagger
 func (container *Container) RegisterSwaggerRoutes() {
 	container.logger.Debug(fmt.Sprintf("registering %T routes", swagger.HandlerDefault))
+	faviconURL := strings.TrimRight(os.Getenv("APP_URL"), "/") + "/favicon.ico"
 	container.App().Get("/*", swagger.New(swagger.Config{
 		Title: docs.SwaggerInfo.Title,
-		CustomScript: `
+		CustomScript: template.JS(fmt.Sprintf(`
 		document.addEventListener("DOMContentLoaded", function(event) {
 			document.body.style.margin = '0';
 			var links = document.querySelectorAll("link[rel~='icon']");
 			links.forEach(function (link) {
-				link.href = 'https://httpsms.com/favicon.ico';
+				link.href = %s;
 			});
-		});`,
+		});`, strconv.Quote(faviconURL))),
 	}))
 }
 

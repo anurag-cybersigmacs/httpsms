@@ -4,11 +4,11 @@ import { mdiSitemapOutline } from '@mdi/js'
 definePageMeta({ layout: 'website' })
 
 useSitePageSeo({
-  title: 'Platform: architecture, encryption and open source - httpSMS',
+  title: 'Platform: architecture, encryption and open source - SigmaMsg',
   description:
-    'See how a message moves from your Android phone through the httpSMS platform, what HTTPS and optional AES-256 encryption protect, and audit the AGPL-3.0 source code.',
+    'See how a message moves from your Android phone through the SigmaMsg platform, what HTTPS and optional AES-256 encryption protect, and audit the AGPL-3.0 source code.',
   path: '/platform',
-  socialTitle: 'How httpSMS works under the hood.',
+  socialTitle: 'How SigmaMsg works under the hood.',
 })
 
 const links = [
@@ -27,7 +27,7 @@ const links = [
       :links="links"
       :icon="mdiSitemapOutline"
     >
-      How httpSMS works
+      How SigmaMsg works
       <span class="hs-gradient-text">under the hood.</span>
     </SitePageHero>
     <LandingArchitecture />

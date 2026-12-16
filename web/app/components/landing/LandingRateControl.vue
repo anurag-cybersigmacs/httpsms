@@ -149,14 +149,9 @@ onBeforeUnmount(() => {
       </ul>
 
       <p v-reveal class="hs-rate-cta">
-        <a
-          href="https://docs.httpsms.com/features/control-sms-send-rate"
-          class="hs-link"
-          target="_blank"
-          rel="noopener"
-        >
-          Send rate documentation <LandingIcon :path="mdiArrowRight" />
-        </a>
+        <NuxtLink :to="{ name: 'settings' }" class="hs-link">
+          Set your phone's send rate <LandingIcon :path="mdiArrowRight" />
+        </NuxtLink>
       </p>
     </div>
   </section>

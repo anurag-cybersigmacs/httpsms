@@ -71,14 +71,9 @@ const points = [
             communications reach their recipients, from a single reminder to a
             full campaign.
           </p>
-          <a
-            href="https://docs.httpsms.com/features/scheduling-sms-messages"
-            class="hs-link hs-schedule-link"
-            target="_blank"
-            rel="noopener"
-          >
-            Scheduling documentation <LandingIcon :path="mdiArrowRight" />
-          </a>
+          <NuxtLink :to="{ name: 'settings' }" class="hs-link hs-schedule-link">
+            Set up a send schedule <LandingIcon :path="mdiArrowRight" />
+          </NuxtLink>
         </div>
       </div>
 
@@ -86,9 +81,7 @@ const points = [
         <div class="hs-schedule-board-head">
           <span class="hs-schedule-name">
             <i /> Business Hours
-            <small class="hs-mono"
-              >Mon–Fri · 09:00–17:00 · Europe/Tallinn</small
-            >
+            <small class="hs-mono">Mon–Fri · 09:00–17:00 · UTC</small>
           </span>
           <code class="hs-schedule-code"
             >"send_at": "2026-03-14T09:00:00+02:00"</code

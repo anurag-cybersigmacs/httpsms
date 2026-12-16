@@ -3,6 +3,7 @@ package emails
 import (
 	"fmt"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/go-hermes/hermes/v2"
@@ -13,6 +14,11 @@ type HermesGeneratorConfig struct {
 	AppURL     string
 	AppName    string
 	AppLogoURL string
+}
+
+// link returns an absolute URL on the website for the given path.
+func (config *HermesGeneratorConfig) link(path string) string {
+	return strings.TrimRight(config.AppURL, "/") + path
 }
 
 // Generator creates hermes.Hermes from HermesGeneratorConfig

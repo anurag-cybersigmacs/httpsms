@@ -66,7 +66,7 @@ func (v *BulkMessageHandlerValidator) ValidateStore(ctx context.Context, userID 
 	}
 
 	if len(messages) == 0 {
-		result.Add("document", "The uploaded file doesn't contain any valid records. Make sure you are using the official httpSMS template.")
+		result.Add("document", "The uploaded file doesn't contain any valid records. Make sure you are using the official SigmaMsg template.")
 		return messages, user.Location(), result
 	}
 

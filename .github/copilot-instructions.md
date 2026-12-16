@@ -1,6 +1,6 @@
-# Copilot Instructions for httpSMS
+# Copilot Instructions for SigmaMsg
 
-httpSMS is a service that turns an Android phone into an SMS gateway via an HTTP API. This is a monorepo with three components:
+SigmaMsg is a service that turns an Android phone into an SMS gateway via an HTTP API. This is a monorepo with three components:
 
 - **`api/`** — Go backend (Fiber, GORM, PostgreSQL)
 - **`web/`** — Nuxt 2 frontend (Vue 2, Vuetify 2, TypeScript)

@@ -57,7 +57,7 @@ const nodes: Record<NodeId, ArchNode> = {
   platform: {
     id: 'platform',
     icon: mdiServerNetwork,
-    title: 'httpSMS platform',
+    title: 'SigmaMsg platform',
     caption: 'Queue · Storage · Events',
     detail:
       'The core stores every message, runs the send queue, applies rates and schedules, and turns every status change into an event.',
@@ -74,7 +74,7 @@ const nodes: Record<NodeId, ArchNode> = {
     title: 'REST API',
     caption: 'Send · Read · Manage',
     detail:
-      'JSON endpoints for messages, threads, webhooks, phones and heartbeats, with official JavaScript and Go SDKs.',
+      'JSON endpoints for messages, threads, webhooks, phones and heartbeats, callable from any language over plain HTTPS.',
     facts: ['POST /v1/messages/send', 'Message status', 'MMS attachments'],
     link: { label: 'REST API', to: '/developers#api' },
   },

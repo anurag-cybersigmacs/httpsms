@@ -10,12 +10,11 @@ const docTemplate = `{
         "description": "{{escape .Description}}",
         "title": "{{.Title}}",
         "contact": {
-            "name": "support@httpsms.com",
-            "email": "support@httpsms.com"
+            "name": "SigmaMsg"
         },
         "license": {
             "name": "AGPL-3.0",
-            "url": "https://raw.githubusercontent.com/NdoleStudio/http-sms-manager/main/LICENSE"
+            "url": "https://www.gnu.org/licenses/agpl-3.0.html"
         },
         "version": "{{.Version}}"
     },
@@ -188,7 +187,7 @@ const docTemplate = `{
                         "ApiKeyAuth": []
                     }
                 ],
-                "description": "Sends bulk SMS messages to multiple users based on our [CSV template](https://httpsms.com/templates/httpsms-bulk.csv) or our [Excel template](https://httpsms.com/templates/httpsms-bulk.xlsx).",
+                "description": "Sends bulk SMS messages to multiple users based on the CSV or Excel template, which you can download from the Bulk Messages page.",
                 "consumes": [
                     "multipart/form-data"
                 ],
@@ -1572,7 +1571,7 @@ const docTemplate = `{
                         "ApiKeyAuth": []
                     }
                 ],
-                "description": "This endpoint is called by the httpSMS android app to register a missed call event on the mobile phone.",
+                "description": "This endpoint is called by the SigmaMsg android app to register a missed call event on the mobile phone.",
                 "consumes": [
                     "application/json"
                 ],
@@ -2124,7 +2123,7 @@ const docTemplate = `{
                         "ApiKeyAuth": []
                     }
                 ],
-                "description": "Get list phone API keys which a user has registered on the httpSMS application",
+                "description": "Get list phone API keys which a user has registered on the SigmaMsg application",
                 "consumes": [
                     "application/json"
                 ],
@@ -2197,7 +2196,7 @@ const docTemplate = `{
                         "ApiKeyAuth": []
                     }
                 ],
-                "description": "Creates a new phone API key which can be used to log in to the httpSMS app on your Android phone",
+                "description": "Creates a new phone API key which can be used to log in to the SigmaMsg app on your Android phone",
                 "consumes": [
                     "application/json"
                 ],
@@ -2334,7 +2333,7 @@ const docTemplate = `{
                         "ApiKeyAuth": []
                     }
                 ],
-                "description": "You will need to login again to the httpSMS app on your Android phone with a new phone API key.",
+                "description": "You will need to login again to the SigmaMsg app on your Android phone with a new phone API key.",
                 "consumes": [
                     "application/json"
                 ],
@@ -3820,7 +3819,7 @@ const docTemplate = `{
                 },
                 "request_id": {
                     "type": "string",
-                    "example": "bulk-httpsms-file.csv"
+                    "example": "bulk-sigmamsg-file.csv"
                 },
                 "scheduled_count": {
                     "type": "integer",
@@ -4766,7 +4765,7 @@ const docTemplate = `{
                     "example": "This is a sample text message"
                 },
                 "encrypted": {
-                    "description": "Encrypted is used to determine if the content is end-to-end encrypted. Make sure to set the encryption key on the httpSMS mobile app",
+                    "description": "Encrypted is used to determine if the content is end-to-end encrypted. Make sure to set the encryption key on the SigmaMsg mobile app",
                     "type": "boolean",
                     "example": false
                 },
@@ -4865,7 +4864,7 @@ const docTemplate = `{
                     "example": "This is a sample text message received on a phone"
                 },
                 "encrypted": {
-                    "description": "Encrypted is used to determine if the content is end-to-end encrypted. Make sure to set the encryption key on the httpSMS mobile app",
+                    "description": "Encrypted is used to determine if the content is end-to-end encrypted. Make sure to set the encryption key on the SigmaMsg mobile app",
                     "type": "boolean",
                     "example": false
                 },
@@ -4917,7 +4916,7 @@ const docTemplate = `{
                     "example": "This is a sample text message"
                 },
                 "encrypted": {
-                    "description": "Encrypted is an optional parameter used to determine if the content is end-to-end encrypted. Make sure to set the encryption key on the httpSMS mobile app",
+                    "description": "Encrypted is an optional parameter used to determine if the content is end-to-end encrypted. Make sure to set the encryption key on the SigmaMsg mobile app",
                     "type": "boolean",
                     "example": false
                 },
@@ -6092,10 +6091,10 @@ const docTemplate = `{
 // SwaggerInfo holds exported Swagger Info so clients can modify it
 var SwaggerInfo = &swag.Spec{
 	Version:          "1.0",
-	Host:             "api.httpsms.com",
+	Host:             "sms.cybersigmacs.com",
 	BasePath:         "/v1",
 	Schemes:          []string{"https"},
-	Title:            "httpSMS API Reference",
+	Title:            "SigmaMsg API Reference",
 	Description:      "Use your Android phone to send and receive SMS messages via a simple programmable API with end-to-end encryption.",
 	InfoInstanceName: "swagger",
 	SwaggerTemplate:  docTemplate,
