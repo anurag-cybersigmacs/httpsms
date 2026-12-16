@@ -8,6 +8,17 @@ type AuthContext struct {
 	PhoneAPIKeyID *uuid.UUID `json:"phone_api_key_id"`
 	PhoneNumbers  []string   `json:"phone_numbers"`
 	Email         string     `json:"email"`
+
+	// ProjectID is set when the request is authenticated with a project API key
+	ProjectID *uuid.UUID `json:"project_id"`
+
+	// ProjectScope is the scope of the project API key
+	ProjectScope ProjectScope `json:"project_scope"`
+}
+
+// IsProject checks if the request is authenticated with a project API key
+func (user AuthContext) IsProject() bool {
+	return user.ProjectID != nil
 }
 
 // IsNoop checks if a user is empty

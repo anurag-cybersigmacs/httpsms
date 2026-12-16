@@ -16,4 +16,6 @@ type MessageSendExpiredCheckPayload struct {
 	MessageID   uuid.UUID       `json:"message_id"`
 	ScheduledAt time.Time       `json:"scheduled_at"`
 	UserID      entities.UserID `json:"user_id"`
+	// PhoneID is the phone which was notified. It is empty for events created before it was added.
+	PhoneID uuid.UUID `json:"phone_id"`
 }

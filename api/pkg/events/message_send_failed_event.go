@@ -22,4 +22,5 @@ type MessageSendFailedPayload struct {
 	Encrypted    bool            `json:"encrypted"`
 	Content      string          `json:"content"`
 	SIM          entities.SIM    `json:"sim"`
+	ProjectID    *uuid.UUID      `json:"project_id"`
 }

@@ -79,7 +79,7 @@ func (repository *gormWebhookRepository) LoadByEvent(ctx context.Context, userID
 
 	webhooks := make([]*entities.Webhook, 0)
 	err := repository.db.
-		Raw("SELECT * FROM webhooks WHERE user_id = ? AND CAST(? as TEXT) = ANY(events) AND CAST(? as TEXT) = ANY(phone_numbers)", userID, event, phoneNumber).
+		Raw("SELECT * FROM webhooks WHERE user_id = ? AND CAST(? as TEXT) = ANY(events) AND (CAST(? as TEXT) = ANY(phone_numbers) OR project_id IS NOT NULL)", userID, event, phoneNumber).
 		Scan(&webhooks).
 		Error
 	if err != nil {

@@ -264,3 +264,60 @@ func (factory *hermesNotificationEmailFactory) MessageFailed(user *entities.User
 		Text:    text,
 	}, nil
 }
+
+func (factory *hermesNotificationEmailFactory) PhoneDailyLimit(user *entities.User, payload *events.PhoneDailyLimitWarningPayload) (*Email, error) {
+	intro := fmt.Sprintf("Your phone %s has sent %s of the %s SMS messages its SIM plan allows today.", factory.formatPhoneNumber(payload.Owner), factory.formatQuantity(payload.SentToday), factory.formatQuantity(payload.DailyLimit))
+	subject := "⚠️ Your phone is close to its daily SMS limit"
+	if payload.LimitReached {
+		intro = fmt.Sprintf("Your phone %s has reached the daily limit of %s SMS messages of its SIM plan.", factory.formatPhoneNumber(payload.Owner), factory.formatQuantity(payload.DailyLimit))
+		subject = "⛔ Your phone has reached its daily SMS limit"
+	}
+
+	email := hermes.Email{
+		Body: hermes.Body{
+			Title: "Hello",
+			Intros: []string{
+				intro,
+				fmt.Sprintf("Messages without a from phone number are sent by your other online phones until the limit resets at midnight in your timezone (%s).", user.Timezone),
+			},
+			Dictionary: []hermes.Entry{
+				{Key: "Phone Number", Value: factory.formatPhoneNumber(payload.Owner)},
+				{Key: "Sent Today", Value: factory.formatQuantity(payload.SentToday)},
+				{Key: "Daily Limit", Value: factory.formatQuantity(payload.DailyLimit)},
+				{Key: "Date", Value: payload.Date},
+			},
+			Actions: []hermes.Action{
+				{
+					Instructions: "You can change the daily limit of the phone on the settings page.",
+					Button: hermes.Button{
+						Color:     "#329ef4",
+						TextColor: "#FFFFFF",
+						Text:      "PHONE SETTINGS",
+						Link:      factory.config.link("/settings/#phones"),
+					},
+				},
+			},
+			Signature: "Cheers",
+			Outros: []string{
+				fmt.Sprintf("You can disable this email notification on %s", factory.config.link("/settings/#email-notifications")),
+			},
+		},
+	}
+
+	html, err := factory.generator.GenerateHTML(email)
+	if err != nil {
+		return nil, stacktrace.Propagatef(err, "cannot generate html email")
+	}
+
+	text, err := factory.generator.GeneratePlainText(email)
+	if err != nil {
+		return nil, stacktrace.Propagatef(err, "cannot generate text email")
+	}
+
+	return &Email{
+		ToEmail: user.Email,
+		Subject: subject,
+		HTML:    html,
+		Text:    text,
+	}, nil
+}

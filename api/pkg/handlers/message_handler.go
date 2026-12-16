@@ -24,11 +24,14 @@ import (
 // MessageHandler handles message http requests.
 type MessageHandler struct {
 	handler
-	logger         telemetry.Logger
-	tracer         telemetry.Tracer
-	billingService *services.BillingService
-	validator      *validators.MessageHandlerValidator
-	service        *services.MessageService
+	logger          telemetry.Logger
+	tracer          telemetry.Tracer
+	billingService  *services.BillingService
+	validator       *validators.MessageHandlerValidator
+	service         *services.MessageService
+	projectService  *services.ProjectService
+	templateService *services.MessageTemplateService
+	idempotency     fiber.Handler
 }
 
 // NewMessageHandler creates a new MessageHandler
@@ -38,20 +41,30 @@ func NewMessageHandler(
 	validator *validators.MessageHandlerValidator,
 	billingService *services.BillingService,
 	service *services.MessageService,
+	projectService *services.ProjectService,
+	templateService *services.MessageTemplateService,
+	idempotency fiber.Handler,
 ) (h *MessageHandler) {
 	return &MessageHandler{
-		logger:         logger.WithService(fmt.Sprintf("%T", h)),
-		tracer:         tracer,
-		validator:      validator,
-		billingService: billingService,
-		service:        service,
+		logger:          logger.WithService(fmt.Sprintf("%T", h)),
+		tracer:          tracer,
+		validator:       validator,
+		billingService:  billingService,
+		service:         service,
+		projectService:  projectService,
+		templateService: templateService,
+		idempotency:     idempotency,
 	}
 }
 
 // RegisterRoutes registers the routes for the MessageHandler
 func (h *MessageHandler) RegisterRoutes(router fiber.Router, middlewares ...fiber.Handler) {
-	h.register(router, fiber.MethodPost, "/v1/messages/send", middlewares, h.PostSend)
-	h.register(router, fiber.MethodPost, "/v1/messages/bulk-send", middlewares, h.BulkSend)
+	sendMiddlewares := middlewares
+	if h.idempotency != nil {
+		sendMiddlewares = append(append([]fiber.Handler{}, middlewares...), h.idempotency)
+	}
+	h.register(router, fiber.MethodPost, "/v1/messages/send", sendMiddlewares, h.PostSend)
+	h.register(router, fiber.MethodPost, "/v1/messages/bulk-send", sendMiddlewares, h.BulkSend)
 	h.register(router, fiber.MethodGet, "/v1/messages", middlewares, h.Index)
 	h.register(router, fiber.MethodGet, "/v1/messages/search", middlewares, h.Search)
 	h.register(router, fiber.MethodGet, "/v1/messages/:messageID", middlewares, h.Get)
@@ -68,16 +81,20 @@ func (h *MessageHandler) RegisterPhoneAPIKeyRoutes(router fiber.Router, middlewa
 
 // PostSend a new entities.Message
 // @Summary      Send an SMS message
-// @Description  Add a new SMS message to be sent by your Android phone
+// @Description  Add a new SMS message to be sent by your Android phone. Leave "from" empty to let SigmaMsg pick an online phone. Send "template" and "variables" instead of "content" to use a template. Send an Idempotency-Key header to make the request safe to retry.
 // @Security	 ApiKeyAuth
 // @Tags         Messages
 // @Accept       json
 // @Produce      json
+// @Param        Idempotency-Key	header	string	false	"A unique key for this request. A retried request with the same key returns the first response and does not send the message again."
 // @Param        payload   body requests.MessageSend  true  "Send message request payload"
 // @Success      200  {object}  responses.MessageResponse
 // @Failure      400  {object}  responses.BadRequest
 // @Failure 	 401  {object}	responses.Unauthorized
+// @Failure 	 403  {object}	responses.Forbidden
+// @Failure      409  {object}  responses.Conflict
 // @Failure      422  {object}  responses.UnprocessableEntity
+// @Failure      429  {object}  responses.TooManyRequests
 // @Failure      500  {object}  responses.InternalServerError
 // @Router       /messages/send [post]
 func (h *MessageHandler) PostSend(c fiber.Ctx) error {
@@ -102,7 +119,35 @@ func (h *MessageHandler) PostSend(c fiber.Ctx) error {
 		return h.responsePaymentRequired(c, *msg)
 	}
 
-	message, err := h.service.SendMessage(ctx, request.ToMessageSendParams(h.userIDFomContext(c), c.OriginalURL()))
+	auth := h.userFromContext(c)
+	project := h.projectFromContext(c)
+	if limited, err := h.checkProjectLimits(ctx, c, h.projectService, project, 1); limited {
+		if err != nil {
+			ctxLogger.Error(err)
+			return h.responseInternalServerError(c)
+		}
+		return nil
+	}
+
+	content, errors, err := h.renderContent(ctx, h.templateService, auth.ID, request.Template, request.Variables, request.Content, 2048)
+	if err != nil {
+		ctxLogger.Error(stacktrace.Propagatef(err, "cannot create the content of the message"))
+		return h.responseInternalServerError(c)
+	}
+	if len(errors) > 0 {
+		return h.responseUnprocessableEntity(c, errors, "validation errors while sending message")
+	}
+
+	routes, err := h.service.Route(ctx, auth.ID, project, request.From, 1)
+	if handled, response := h.responseRouteError(c, err); handled {
+		return response
+	}
+	if err != nil {
+		ctxLogger.Error(stacktrace.Propagatef(err, "cannot pick the phone which sends the message"))
+		return h.responseInternalServerError(c)
+	}
+
+	message, err := h.service.SendMessage(ctx, request.ToMessageSendParams(auth, c.OriginalURL(), content, routes[0]))
 	if err != nil {
 		ctxLogger.Error(stacktrace.Propagatef(err, "cannot send message with paylod [%s]", c.Body()))
 		return h.responseInternalServerError(c)
@@ -113,16 +158,20 @@ func (h *MessageHandler) PostSend(c fiber.Ctx) error {
 
 // BulkSend a bulk entities.Message
 // @Summary      Send bulk SMS messages
-// @Description  Add bulk SMS messages to be sent by the android phone
+// @Description  Add bulk SMS messages to be sent by the android phone. Leave "from" empty to spread the messages over your online phones.
 // @Security	 ApiKeyAuth
 // @Tags         Messages
 // @Accept       json
 // @Produce      json
+// @Param        Idempotency-Key	header	string	false	"A unique key for this request. A retried request with the same key returns the first response and does not send the messages again."
 // @Param        payload   body requests.MessageBulkSend  true  "Bulk send message request payload"
 // @Success      200  {object}  []responses.MessagesResponse
 // @Failure      400  {object}  responses.BadRequest
 // @Failure 	 401  {object}	responses.Unauthorized
+// @Failure 	 403  {object}	responses.Forbidden
+// @Failure      409  {object}  responses.Conflict
 // @Failure      422  {object}  responses.UnprocessableEntity
+// @Failure      429  {object}  responses.TooManyRequests
 // @Failure      500  {object}  responses.InternalServerError
 // @Router       /messages/bulk-send [post]
 func (h *MessageHandler) BulkSend(c fiber.Ctx) error {
@@ -147,8 +196,36 @@ func (h *MessageHandler) BulkSend(c fiber.Ctx) error {
 		return h.responsePaymentRequired(c, *msg)
 	}
 
+	auth := h.userFromContext(c)
+	project := h.projectFromContext(c)
+	if limited, err := h.checkProjectLimits(ctx, c, h.projectService, project, len(request.To)); limited {
+		if err != nil {
+			ctxLogger.Error(err)
+			return h.responseInternalServerError(c)
+		}
+		return nil
+	}
+
+	content, errors, err := h.renderContent(ctx, h.templateService, auth.ID, request.Template, request.Variables, request.Content, 1024)
+	if err != nil {
+		ctxLogger.Error(stacktrace.Propagatef(err, "cannot create the content of the messages"))
+		return h.responseInternalServerError(c)
+	}
+	if len(errors) > 0 {
+		return h.responseUnprocessableEntity(c, errors, "validation errors while sending messages")
+	}
+
+	routes, err := h.service.Route(ctx, auth.ID, project, request.From, len(request.To))
+	if handled, response := h.responseRouteError(c, err); handled {
+		return response
+	}
+	if err != nil {
+		ctxLogger.Error(stacktrace.Propagatef(err, "cannot pick the phones which send the messages"))
+		return h.responseInternalServerError(c)
+	}
+
 	wg := sync.WaitGroup{}
-	params := request.ToMessageSendParams(h.userIDFomContext(c), c.OriginalURL())
+	params := request.ToMessageSendParams(auth, c.OriginalURL(), content, routes)
 	responses := make([]*entities.Message, len(params))
 	count := atomic.Int64{}
 
@@ -453,6 +530,12 @@ func (h *MessageHandler) Get(c fiber.Ctx) error {
 	if err != nil {
 		ctxLogger.Error(h.tracer.WrapErrorSpan(span, stacktrace.Propagatef(err, "cannot find message with id [%s]", messageID)))
 		return h.responseInternalServerError(c)
+	}
+
+	// a project API key with the send scope can only read the messages of its own project
+	if auth := h.userFromContext(c); auth.IsProject() && auth.ProjectScope != entities.ProjectScopeFull &&
+		(message.ProjectID == nil || *message.ProjectID != *auth.ProjectID) {
+		return h.responseNotFound(c, fmt.Sprintf("cannot find message with ID [%s]", messageID))
 	}
 
 	return h.responseOK(c, "message fetched successfully", message)

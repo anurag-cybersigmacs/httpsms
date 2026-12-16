@@ -33,6 +33,13 @@ type Phone struct {
 	// ArchiveNewOutgoingMessageThreads archives new conversations started by an outgoing message on this phone.
 	ArchiveNewOutgoingMessageThreads bool `json:"archive_new_outgoing_message_threads" gorm:"default:false" example:"false"`
 
+	// DailyLimit is the number of SMS messages the SIM plan allows in one day. 0 means no limit.
+	// Auto-routed messages skip a phone which has reached its daily limit.
+	DailyLimit uint `json:"daily_limit" gorm:"default:0" example:"100"`
+
+	// DailyLimitAlertPercent sends an email and a phone.daily-limit.warning webhook event once a day when this percentage of the daily limit is used.
+	DailyLimitAlertPercent uint `json:"daily_limit_alert_percent" gorm:"default:80" example:"80"`
+
 	CreatedAt time.Time `json:"created_at" example:"2022-06-05T14:26:02.302718+03:00"`
 	UpdatedAt time.Time `json:"updated_at" example:"2022-06-05T14:26:10.303278+03:00"`
 }

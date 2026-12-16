@@ -11,6 +11,7 @@ import (
 
 	"github.com/google/uuid"
 
+	"github.com/NdoleStudio/httpsms/pkg/entities"
 	"github.com/NdoleStudio/httpsms/pkg/repositories"
 	"github.com/NdoleStudio/httpsms/pkg/requests"
 	"github.com/NdoleStudio/httpsms/pkg/services"
@@ -368,7 +369,11 @@ func (h *DiscordHandler) sendSMS(ctx context.Context, c fiber.Ctx, payload map[s
 		)
 	}
 
-	message, err := h.messageService.SendMessage(ctx, request.ToMessageSendParams(discord.UserID, c.OriginalURL()))
+	var message *entities.Message
+	routes, err := h.messageService.Route(ctx, discord.UserID, nil, request.From, 1)
+	if err == nil {
+		message, err = h.messageService.SendMessage(ctx, request.ToMessageSendParams(entities.AuthContext{ID: discord.UserID}, c.OriginalURL(), request.Content, routes[0]))
+	}
 	if err != nil {
 		ctxLogger.Error(stacktrace.Propagatef(err, "cannot send message with paylod [%s] from discord server [%s]", c.Body(), discord.ServerID))
 		return c.JSON(

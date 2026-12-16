@@ -146,19 +146,15 @@ func (validator MessageHandlerValidator) ValidateMessageSend(ctx context.Context
 			"request_id": []string{
 				"max:255",
 			},
-			"from": []string{
-				"required",
-				phoneNumberRule,
-			},
+			"from": optionalRules(request.From, phoneNumberRule),
 			"attachments": []string{
 				"max:10",
 				multipleAttachmentURLRule,
 			},
-			"content": []string{
-				"required",
-				"min:1",
-				"max:2048",
+			"template": []string{
+				"max:100",
 			},
+			"content": contentRules(request.Template, 2048),
 		},
 	})
 
@@ -169,6 +165,10 @@ func (validator MessageHandlerValidator) ValidateMessageSend(ctx context.Context
 
 	if request.SendAt != nil && request.SendAt.After(time.Now().Add(480*time.Hour)) {
 		result.Add("send_at", "the scheduled time cannot be more than 20 days (480 hours) in the future")
+	}
+
+	if request.From == "" {
+		return result
 	}
 
 	_, err := validator.phoneService.Load(ctx, userID, request.From)
@@ -200,24 +200,24 @@ func (validator MessageHandlerValidator) ValidateMessageBulkSend(ctx context.Con
 				"min:1",
 				multipleContactPhoneNumberRule,
 			},
-			"from": []string{
-				"required",
-				phoneNumberRule,
-			},
+			"from": optionalRules(request.From, phoneNumberRule),
 			"attachments": []string{
 				"max:10",
 				multipleAttachmentURLRule,
 			},
-			"content": []string{
-				"required",
-				"min:1",
-				"max:1024",
+			"template": []string{
+				"max:100",
 			},
+			"content": contentRules(request.Template, 1024),
 		},
 	})
 
 	result := v.ValidateStruct()
 	if len(result) != 0 {
+		return result
+	}
+
+	if request.From == "" {
 		return result
 	}
 
@@ -397,4 +397,20 @@ func (validator MessageHandlerValidator) ValidateCallMissed(_ context.Context, r
 	})
 
 	return v.ValidateStruct()
+}
+
+// optionalRules applies rules to a field only when it has a value
+func optionalRules(value string, rules ...string) []string {
+	if strings.TrimSpace(value) == "" {
+		return []string{}
+	}
+	return rules
+}
+
+// contentRules makes the content of a message optional when the message is created from a template
+func contentRules(template string, maxLength int) []string {
+	if strings.TrimSpace(template) != "" {
+		return []string{fmt.Sprintf("max:%d", maxLength)}
+	}
+	return []string{"required", "min:1", fmt.Sprintf("max:%d", maxLength)}
 }

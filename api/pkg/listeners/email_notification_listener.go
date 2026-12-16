@@ -31,10 +31,11 @@ func NewEmailNotificationListener(
 	}
 
 	return l, map[string]events.EventListener{
-		events.EventTypeMessageSendExpired: l.OnMessageSendExpired,
-		events.EventTypeMessageSendFailed:  l.OnMessageSendFailed,
-		events.EventTypeWebhookSendFailed:  l.OnWebhookSendFailed,
-		events.EventTypeDiscordSendFailed:  l.OnDiscordSendFailed,
+		events.EventTypeMessageSendExpired:     l.OnMessageSendExpired,
+		events.EventTypeMessageSendFailed:      l.OnMessageSendFailed,
+		events.EventTypeWebhookSendFailed:      l.OnWebhookSendFailed,
+		events.EventTypeDiscordSendFailed:      l.OnDiscordSendFailed,
+		events.EventTypePhoneDailyLimitWarning: l.onPhoneDailyLimitWarning,
 	}
 }
 
@@ -100,6 +101,23 @@ func (listener *EmailNotificationListener) OnDiscordSendFailed(ctx context.Conte
 	}
 
 	if err := listener.service.NotifyDiscordSendFailed(ctx, payload); err != nil {
+		return listener.tracer.WrapErrorSpan(span, stacktrace.Propagatef(err, "cannot process [%s] event with ID [%s]", event.Type(), event.ID()))
+	}
+
+	return nil
+}
+
+// onPhoneDailyLimitWarning handles the events.EventTypePhoneDailyLimitWarning event
+func (listener *EmailNotificationListener) onPhoneDailyLimitWarning(ctx context.Context, event cloudevents.Event) error {
+	ctx, span := listener.tracer.Start(ctx)
+	defer span.End()
+
+	payload := new(events.PhoneDailyLimitWarningPayload)
+	if err := event.DataAs(payload); err != nil {
+		return listener.tracer.WrapErrorSpan(span, stacktrace.Propagatef(err, "cannot decode [%s] into [%T]", event.Data(), payload))
+	}
+
+	if err := listener.service.NotifyPhoneDailyLimit(ctx, payload); err != nil {
 		return listener.tracer.WrapErrorSpan(span, stacktrace.Propagatef(err, "cannot process [%s] event with ID [%s]", event.Type(), event.ID()))
 	}
 

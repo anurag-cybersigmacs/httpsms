@@ -105,6 +105,8 @@ type PhoneUpsertParams struct {
 	ArchiveNewOutgoingMessageThreads *bool
 	SIM                              entities.SIM
 	MessageSendScheduleID            *uuid.UUID
+	DailyLimit                       *uint
+	DailyLimitAlertPercent           *uint
 	Source                           string
 	UserID                           entities.UserID
 }
@@ -307,6 +309,14 @@ func (service *PhoneService) update(phone *entities.Phone, params *PhoneUpsertPa
 
 	if params.ArchiveNewOutgoingMessageThreads != nil {
 		phone.ArchiveNewOutgoingMessageThreads = *params.ArchiveNewOutgoingMessageThreads
+	}
+
+	if params.DailyLimit != nil {
+		phone.DailyLimit = *params.DailyLimit
+	}
+
+	if params.DailyLimitAlertPercent != nil {
+		phone.DailyLimitAlertPercent = *params.DailyLimitAlertPercent
 	}
 
 	phone.SIM = params.SIM

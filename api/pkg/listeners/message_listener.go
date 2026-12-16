@@ -218,6 +218,7 @@ func (listener *MessageListener) onMessageSendExpiredCheck(ctx context.Context, 
 	checkParams := services.MessageCheckExpired{
 		MessageID: payload.MessageID,
 		UserID:    payload.UserID,
+		PhoneID:   payload.PhoneID,
 		Source:    event.Source(),
 	}
 	if err := listener.service.CheckExpired(ctx, checkParams); err != nil {

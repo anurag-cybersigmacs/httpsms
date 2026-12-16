@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -116,6 +117,7 @@ type WebhookStoreParams struct {
 	URL          string
 	PhoneNumbers pq.StringArray
 	Events       pq.StringArray
+	ProjectID    *uuid.UUID
 }
 
 // Store a new entities.Webhook
@@ -132,6 +134,7 @@ func (service *WebhookService) Store(ctx context.Context, params *WebhookStorePa
 		PhoneNumbers: params.PhoneNumbers,
 		SigningKey:   params.SigningKey,
 		Events:       params.Events,
+		ProjectID:    params.ProjectID,
 		CreatedAt:    time.Now().UTC(),
 		UpdatedAt:    time.Now().UTC(),
 	}
@@ -152,6 +155,7 @@ type WebhookUpdateParams struct {
 	Events       pq.StringArray
 	PhoneNumbers pq.StringArray
 	WebhookID    uuid.UUID
+	ProjectID    *uuid.UUID
 }
 
 // Update an entities.Webhook
@@ -168,6 +172,7 @@ func (service *WebhookService) Update(ctx context.Context, params *WebhookUpdate
 	webhook.SigningKey = params.SigningKey
 	webhook.Events = params.Events
 	webhook.PhoneNumbers = params.PhoneNumbers
+	webhook.ProjectID = params.ProjectID
 
 	if err = service.repository.Save(ctx, webhook); err != nil {
 		return nil, service.tracer.WrapErrorSpan(span, stacktrace.Propagatef(err, "cannot save webhook with id [%s] after update", webhook.ID))
@@ -187,6 +192,7 @@ func (service *WebhookService) Send(ctx context.Context, userID entities.UserID,
 		return service.tracer.WrapErrorSpan(span, stacktrace.PropagateWithCodef(err, stacktrace.GetCode(err), "cannot load webhooks for userID [%s] and event [%s]", userID, event.Type()))
 	}
 
+	webhooks = service.filterByProject(ctxLogger, event, phoneNumber, webhooks)
 	if len(webhooks) == 0 {
 		ctxLogger.Info(fmt.Sprintf("user [%s] has no webhook subscription to event [%s]", userID, event.Type()))
 		return nil
@@ -203,6 +209,31 @@ func (service *WebhookService) Send(ctx context.Context, userID entities.UserID,
 	wg.Wait()
 
 	return nil
+}
+
+// filterByProject removes the webhooks of a project which should not receive an event.
+// A webhook with a project receives the events of the messages of that project only.
+func (service *WebhookService) filterByProject(ctxLogger telemetry.Logger, event cloudevents.Event, phoneNumber string, webhooks []*entities.Webhook) []*entities.Webhook {
+	data := struct {
+		ProjectID *uuid.UUID `json:"project_id"`
+	}{}
+	if err := event.DataAs(&data); err != nil {
+		ctxLogger.Warn(stacktrace.Propagatef(err, "cannot read the project of event [%s] with ID [%s]", event.Type(), event.ID()))
+	}
+
+	result := make([]*entities.Webhook, 0, len(webhooks))
+	for _, webhook := range webhooks {
+		if webhook.ProjectID == nil {
+			if slices.Contains(webhook.PhoneNumbers, phoneNumber) {
+				result = append(result, webhook)
+			}
+			continue
+		}
+		if data.ProjectID != nil && *data.ProjectID == *webhook.ProjectID {
+			result = append(result, webhook)
+		}
+	}
+	return result
 }
 
 func (service *WebhookService) sendNotification(ctx context.Context, event cloudevents.Event, owner string, webhook *entities.Webhook) {

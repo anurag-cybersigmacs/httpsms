@@ -21,4 +21,5 @@ type MessagePhoneSendingPayload struct {
 	Contact   string          `json:"contact"`
 	Content   string          `json:"content"`
 	SIM       entities.SIM    `json:"sim"`
+	ProjectID *uuid.UUID      `json:"project_id"`
 }

@@ -27,5 +27,6 @@ func (input *WebhookUpdate) ToUpdateParams(user entities.AuthContext) *services.
 		URL:          input.URL,
 		PhoneNumbers: input.PhoneNumbers,
 		Events:       input.Events,
+		ProjectID:    input.projectID(),
 	}
 }

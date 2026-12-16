@@ -193,6 +193,11 @@ definitions:
         items:
           type: string
         type: array
+      auto_routed:
+        description: AutoRouted is true when SigmaMsg picked the phone. Auto-routed
+          messages move to another online phone when a phone fails.
+        example: false
+        type: boolean
       contact:
         example: "+18005550100"
         type: string
@@ -232,6 +237,11 @@ definitions:
       owner:
         example: "+18005550199"
         type: string
+      project_id:
+        description: ProjectID is the ID of the project which sent the message with
+          its project API key
+        example: 32343a19-da5e-4b1b-a767-3298a73703cb
+        type: string
       received_at:
         example: "2022-06-05T14:26:09.527976+03:00"
         type: string
@@ -241,6 +251,14 @@ definitions:
       request_received_at:
         example: "2022-06-05T14:26:01.520828+03:00"
         type: string
+      routed_owners:
+        description: RoutedOwners are the phone numbers which have been used to send
+          an auto-routed message, in order
+        example:
+        - "+18005550199"
+        items:
+          type: string
+        type: array
       scheduled_at:
         example: "2022-06-05T14:26:09.527976+03:00"
         type: string
@@ -270,6 +288,11 @@ definitions:
       status:
         example: pending
         type: string
+      template:
+        description: Template is the name of the template used to create the content
+          of the message
+        example: order-shipped
+        type: string
       type:
         example: mobile-terminated
         type: string
@@ -281,6 +304,7 @@ definitions:
         type: string
     required:
     - attachments
+    - auto_routed
     - contact
     - content
     - created_at
@@ -290,6 +314,7 @@ definitions:
     - order_timestamp
     - owner
     - request_received_at
+    - routed_owners
     - send_attempt_count
     - sim
     - status
@@ -345,6 +370,42 @@ definitions:
     - day_of_week
     - end_minute
     - start_minute
+    type: object
+  entities.MessageTemplateWithVariables:
+    properties:
+      content:
+        example: Hi {{name}}, your order {{order_id}} has shipped.
+        type: string
+      created_at:
+        example: "2022-06-05T14:26:02.302718+03:00"
+        type: string
+      id:
+        example: 32343a19-da5e-4b1b-a767-3298a73703cb
+        type: string
+      name:
+        example: order-shipped
+        type: string
+      updated_at:
+        example: "2022-06-05T14:26:10.303278+03:00"
+        type: string
+      user_id:
+        example: WB7DRDWrJZRGbYrv2CKGkqbzvqdC
+        type: string
+      variables:
+        example:
+        - name
+        - order_id
+        items:
+          type: string
+        type: array
+    required:
+    - content
+    - created_at
+    - id
+    - name
+    - updated_at
+    - user_id
+    - variables
     type: object
   entities.MessageThread:
     properties:
@@ -406,6 +467,18 @@ definitions:
     - updated_at
     - user_id
     type: object
+  entities.OTPStatus:
+    enum:
+    - pending
+    - verified
+    - expired
+    - blocked
+    type: string
+    x-enum-varnames:
+    - OTPStatusPending
+    - OTPStatusVerified
+    - OTPStatusExpired
+    - OTPStatusBlocked
   entities.Phone:
     properties:
       archive_new_outgoing_message_threads:
@@ -416,6 +489,17 @@ definitions:
       created_at:
         example: "2022-06-05T14:26:02.302718+03:00"
         type: string
+      daily_limit:
+        description: |-
+          DailyLimit is the number of SMS messages the SIM plan allows in one day. 0 means no limit.
+          Auto-routed messages skip a phone which has reached its daily limit.
+        example: 100
+        type: integer
+      daily_limit_alert_percent:
+        description: DailyLimitAlertPercent sends an email and a phone.daily-limit.warning
+          webhook event once a day when this percentage of the daily limit is used.
+        example: 80
+        type: integer
       fcm_token:
         example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzd.....
         type: string
@@ -459,6 +543,8 @@ definitions:
     required:
     - archive_new_outgoing_message_threads
     - created_at
+    - daily_limit
+    - daily_limit_alert_percent
     - id
     - max_send_attempts
     - message_expiration_seconds
@@ -515,6 +601,99 @@ definitions:
     - phone_numbers
     - updated_at
     - user_email
+    - user_id
+    type: object
+  entities.ProjectScope:
+    enum:
+    - send
+    - full
+    type: string
+    x-enum-varnames:
+    - ProjectScopeSend
+    - ProjectScopeFull
+  entities.ProjectWithAPIKey:
+    properties:
+      allowed_ips:
+        description: AllowedIPs is a list of IP addresses or CIDR ranges which can
+          use the API key. An empty list allows every IP address.
+        example:
+        - 203.0.113.10
+        - 10.0.0.0/24
+        items:
+          type: string
+        type: array
+      api_key:
+        description: APIKey is only returned once. Store it in a safe place.
+        example: sk_AbCdEf12xxxxxxxxxxxxxxxxxxxxxxxxxxxx
+        type: string
+      created_at:
+        example: "2022-06-05T14:26:02.302718+03:00"
+        type: string
+      daily_limit:
+        description: DailyLimit is the maximum number of messages the project can
+          queue in one day. 0 means no limit.
+        example: 1000
+        type: integer
+      id:
+        example: 32343a19-da5e-4b1b-a767-3298a73703cb
+        type: string
+      is_active:
+        description: IsActive is false when the API key has been disabled
+        example: true
+        type: boolean
+      key_prefix:
+        description: KeyPrefix is the start of the API key, used to recognise the
+          key without exposing it
+        example: sk_AbCdEf12
+        type: string
+      last_used_at:
+        example: "2022-06-05T14:26:02.302718+03:00"
+        type: string
+      last_used_ip:
+        example: 203.0.113.10
+        type: string
+      name:
+        example: Online store
+        type: string
+      phone_numbers:
+        description: PhoneNumbers is the pool of phones the project sends from. An
+          empty list allows every phone on the account.
+        example:
+        - "+18005550199"
+        - "+18005550100"
+        items:
+          type: string
+        type: array
+      rate_limit_per_minute:
+        description: RateLimitPerMinute is the maximum number of messages the project
+          can queue in one minute. 0 means no limit.
+        example: 60
+        type: integer
+      scope:
+        allOf:
+        - $ref: '#/definitions/entities.ProjectScope'
+        description: 'Scope determines which endpoints the API key can call: send
+          or full'
+        example: send
+      updated_at:
+        example: "2022-06-05T14:26:10.303278+03:00"
+        type: string
+      user_id:
+        example: WB7DRDWrJZRGbYrv2CKGkqbzvqdC
+        type: string
+    required:
+    - allowed_ips
+    - api_key
+    - created_at
+    - daily_limit
+    - id
+    - is_active
+    - key_prefix
+    - name
+    - phone_numbers
+    - rate_limit_per_minute
+    - scope
+    - updated_at
     - user_id
     type: object
   entities.SIM:
@@ -637,6 +816,11 @@ definitions:
         items:
           type: string
         type: array
+      project_id:
+        description: ProjectID limits the webhook to messages sent by one project.
+          Events which do not belong to a project are not sent.
+        example: 32343a19-da5e-4b1b-a767-3298a73703cb
+        type: string
       signing_key:
         example: DGW8NwQp7mxKaSZ72Xq9v67SLqSbWQvckzzmK8D6rvd7NywSEkdMJtuxKyEkYnCY
         type: string
@@ -784,12 +968,19 @@ definitions:
         example: false
         type: boolean
       from:
+        description: From is optional. When it is empty, SigmaMsg spreads the messages
+          over your online phones.
         example: "+18005550199"
         type: string
       request_id:
         description: RequestID is an optional parameter used to track a request from
           the client's perspective
         example: 153554b5-ae44-44a0-8f4f-7bbac5657ad4
+        type: string
+      template:
+        description: Template is the optional name of a template. When it is set,
+          content is created from the template and variables.
+        example: order-shipped
         type: string
       to:
         example:
@@ -798,9 +989,14 @@ definitions:
         items:
           type: string
         type: array
+      variables:
+        additionalProperties:
+          type: string
+        description: Variables are the values of the variables of the template. The
+          same values are used for every recipient.
+        type: object
     required:
     - content
-    - from
     - to
     type: object
   requests.MessageCallMissed:
@@ -907,6 +1103,8 @@ definitions:
         example: false
         type: boolean
       from:
+        description: From is optional. When it is empty, SigmaMsg picks an online
+          phone and moves the message to another phone if that phone fails.
         example: "+18005550199"
         type: string
       request_id:
@@ -921,12 +1119,22 @@ definitions:
           future.
         example: "2025-12-19T16:39:57-08:00"
         type: string
+      template:
+        description: Template is the optional name of a template. When it is set,
+          content is created from the template and variables.
+        example: order-shipped
+        type: string
       to:
         example: "+18005550100"
         type: string
+      variables:
+        additionalProperties:
+          type: string
+        description: 'Variables are the values of the variables of the template e.g.
+          {"name": "Ali", "order_id": "1042"}'
+        type: object
     required:
     - content
-    - from
     - to
     type: object
   requests.MessageSendScheduleStore:
@@ -957,6 +1165,22 @@ definitions:
     - end_minute
     - start_minute
     type: object
+  requests.MessageTemplateStore:
+    properties:
+      content:
+        description: Content is the message with variables in double curly braces
+          e.g. {{name}}
+        example: Hi {{name}}, your order {{order_id}} has shipped.
+        type: string
+      name:
+        description: Name is used to send the template e.g. order-shipped. It can
+          contain lowercase letters, digits, dots, dashes and underscores.
+        example: order-shipped
+        type: string
+    required:
+    - content
+    - name
+    type: object
   requests.MessageThreadUpdate:
     properties:
       is_archived:
@@ -965,6 +1189,68 @@ definitions:
       unread_count:
         example: 0
         type: integer
+    type: object
+  requests.OTPSend:
+    properties:
+      content:
+        description: Content is optional and must contain {{code}}. It can also contain
+          {{minutes}}.
+        example: Your login code is {{code}}. It expires in {{minutes}} minutes.
+        type: string
+      expires_in:
+        description: ExpiresIn is the number of seconds the code can be verified,
+          between 30 and 3600. The default is 300.
+        example: 300
+        type: integer
+      from:
+        description: From is optional. When it is empty, an online phone is picked
+          automatically.
+        example: "+18005550199"
+        type: string
+      length:
+        description: Length is the number of digits of the code, between 4 and 10.
+          The default is 6.
+        example: 6
+        type: integer
+      max_attempts:
+        description: MaxAttempts is the number of wrong codes after which the code
+          is blocked, between 1 and 10. The default is 5.
+        example: 5
+        type: integer
+      template:
+        description: Template is the optional name of a template which contains {{code}}
+        example: login-code
+        type: string
+      to:
+        description: To is the phone number which receives the code
+        example: "+18005550100"
+        type: string
+      variables:
+        additionalProperties:
+          type: string
+        description: Variables are the values of the other variables of the template
+        type: object
+    required:
+    - to
+    type: object
+  requests.OTPVerify:
+    properties:
+      code:
+        description: Code is the code the user entered
+        example: "123456"
+        type: string
+      id:
+        description: ID is the id returned when the code was sent. It is required
+          when to is empty.
+        example: 32343a19-da5e-4b1b-a767-3298a73703cb
+        type: string
+      to:
+        description: To is the phone number the code was sent to. It is required when
+          id is empty.
+        example: "+18005550100"
+        type: string
+    required:
+    - code
     type: object
   requests.PhoneAPIKeyStoreRequest:
     properties:
@@ -1001,6 +1287,16 @@ definitions:
           by an outgoing message on this phone.
         example: false
         type: boolean
+      daily_limit:
+        description: DailyLimit is the number of SMS messages the SIM plan allows
+          in one day. 0 means no limit.
+        example: 100
+        type: integer
+      daily_limit_alert_percent:
+        description: DailyLimitAlertPercent sends an alert when this percentage of
+          the daily limit is used. 0 disables the early alert.
+        example: 80
+        type: integer
       fcm_token:
         description: FcmToken is either a Firebase registration token or a public
           HTTPS adapter callback URL.
@@ -1047,6 +1343,91 @@ definitions:
     - phone_number
     - sim
     - unarchive_thread
+    type: object
+  requests.ProjectStore:
+    properties:
+      allowed_ips:
+        description: AllowedIPs are the IP addresses or CIDR ranges which can use
+          the API key. Leave empty to allow every IP address.
+        example:
+        - 203.0.113.10
+        - 10.0.0.0/24
+        items:
+          type: string
+        type: array
+      daily_limit:
+        description: DailyLimit is the maximum number of messages per day. 0 means
+          no limit.
+        example: 1000
+        type: integer
+      name:
+        example: Online store
+        type: string
+      phone_numbers:
+        description: PhoneNumbers are the phones the project can send from. Leave
+          empty to allow every phone on the account.
+        example:
+        - "+18005550199"
+        items:
+          type: string
+        type: array
+      rate_limit_per_minute:
+        description: RateLimitPerMinute is the maximum number of messages per minute.
+          0 means no limit.
+        example: 60
+        type: integer
+      scope:
+        description: Scope is send (default) or full. A send key can only send messages
+          and OTP codes and read its own messages.
+        example: send
+        type: string
+    required:
+    - name
+    type: object
+  requests.ProjectUpdate:
+    properties:
+      allowed_ips:
+        description: AllowedIPs are the IP addresses or CIDR ranges which can use
+          the API key. Leave empty to allow every IP address.
+        example:
+        - 203.0.113.10
+        - 10.0.0.0/24
+        items:
+          type: string
+        type: array
+      daily_limit:
+        description: DailyLimit is the maximum number of messages per day. 0 means
+          no limit.
+        example: 1000
+        type: integer
+      is_active:
+        description: IsActive disables (false) or enables (true) the API key of the
+          project
+        example: true
+        type: boolean
+      name:
+        example: Online store
+        type: string
+      phone_numbers:
+        description: PhoneNumbers are the phones the project can send from. Leave
+          empty to allow every phone on the account.
+        example:
+        - "+18005550199"
+        items:
+          type: string
+        type: array
+      rate_limit_per_minute:
+        description: RateLimitPerMinute is the maximum number of messages per minute.
+          0 means no limit.
+        example: 60
+        type: integer
+      scope:
+        description: Scope is send (default) or full. A send key can only send messages
+          and OTP codes and read its own messages.
+        example: send
+        type: string
+    required:
+    - name
     type: object
   requests.UserNotificationUpdate:
     properties:
@@ -1125,6 +1506,11 @@ definitions:
         items:
           type: string
         type: array
+      project_id:
+        description: ProjectID is optional. When it is set, the webhook only receives
+          the events of messages sent by this project, from any phone.
+        example: 32343a19-da5e-4b1b-a767-3298a73703cb
+        type: string
       signing_key:
         type: string
       url:
@@ -1148,6 +1534,11 @@ definitions:
         items:
           type: string
         type: array
+      project_id:
+        description: ProjectID is optional. When it is set, the webhook only receives
+          the events of messages sent by this project, from any phone.
+        example: 32343a19-da5e-4b1b-a767-3298a73703cb
+        type: string
       signing_key:
         type: string
       url:
@@ -1223,6 +1614,19 @@ definitions:
     - message
     - status
     type: object
+  responses.Conflict:
+    properties:
+      message:
+        example: A request with this Idempotency-Key is still being processed. Retry
+          in a few seconds
+        type: string
+      status:
+        example: error
+        type: string
+    required:
+    - message
+    - status
+    type: object
   responses.ContactResponse:
     properties:
       data:
@@ -1279,6 +1683,33 @@ definitions:
     - status
     - total
     type: object
+  responses.CurrentProject:
+    properties:
+      phones:
+        items:
+          $ref: '#/definitions/services.PhoneCandidate'
+        type: array
+      project:
+        $ref: '#/definitions/services.ProjectWithUsage'
+    required:
+    - phones
+    - project
+    type: object
+  responses.CurrentProjectResponse:
+    properties:
+      data:
+        $ref: '#/definitions/responses.CurrentProject'
+      message:
+        example: Request handled successfully
+        type: string
+      status:
+        example: success
+        type: string
+    required:
+    - data
+    - message
+    - status
+    type: object
   responses.DiscordResponse:
     properties:
       data:
@@ -1305,6 +1736,23 @@ definitions:
         type: string
       status:
         example: success
+        type: string
+    required:
+    - data
+    - message
+    - status
+    type: object
+  responses.Forbidden:
+    properties:
+      data:
+        example: The API key has the [send] scope. It can send messages and OTP codes
+          and read the status of its own messages
+        type: string
+      message:
+        example: This API key can only send messages
+        type: string
+      status:
+        example: error
         type: string
     required:
     - data
@@ -1402,6 +1850,38 @@ definitions:
     - message
     - status
     type: object
+  responses.MessageTemplateResponse:
+    properties:
+      data:
+        $ref: '#/definitions/entities.MessageTemplateWithVariables'
+      message:
+        example: Request handled successfully
+        type: string
+      status:
+        example: success
+        type: string
+    required:
+    - data
+    - message
+    - status
+    type: object
+  responses.MessageTemplatesResponse:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/entities.MessageTemplateWithVariables'
+        type: array
+      message:
+        example: Request handled successfully
+        type: string
+      status:
+        example: success
+        type: string
+    required:
+    - data
+    - message
+    - status
+    type: object
   responses.MessageThreadResponse:
     properties:
       data:
@@ -1472,6 +1952,55 @@ definitions:
         example: error
         type: string
     required:
+    - message
+    - status
+    type: object
+  responses.OTPSent:
+    properties:
+      expires_at:
+        example: "2022-06-05T14:31:02.302718+03:00"
+        type: string
+      id:
+        example: 32343a19-da5e-4b1b-a767-3298a73703cb
+        type: string
+      message:
+        $ref: '#/definitions/entities.Message'
+      to:
+        example: "+18005550100"
+        type: string
+    required:
+    - expires_at
+    - id
+    - message
+    - to
+    type: object
+  responses.OTPSentResponse:
+    properties:
+      data:
+        $ref: '#/definitions/responses.OTPSent'
+      message:
+        example: Request handled successfully
+        type: string
+      status:
+        example: success
+        type: string
+    required:
+    - data
+    - message
+    - status
+    type: object
+  responses.OTPVerifyResponse:
+    properties:
+      data:
+        $ref: '#/definitions/services.OTPVerifyResult'
+      message:
+        example: Request handled successfully
+        type: string
+      status:
+        example: success
+        type: string
+    required:
+    - data
     - message
     - status
     type: object
@@ -1566,6 +2095,92 @@ definitions:
     - data
     - message
     - status
+    type: object
+  responses.ProjectResponse:
+    properties:
+      data:
+        $ref: '#/definitions/services.ProjectWithUsage'
+      message:
+        example: Request handled successfully
+        type: string
+      status:
+        example: success
+        type: string
+    required:
+    - data
+    - message
+    - status
+    type: object
+  responses.ProjectWithAPIKeyResponse:
+    properties:
+      data:
+        $ref: '#/definitions/entities.ProjectWithAPIKey'
+      message:
+        example: Request handled successfully
+        type: string
+      status:
+        example: success
+        type: string
+    required:
+    - data
+    - message
+    - status
+    type: object
+  responses.ProjectsResponse:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/services.ProjectWithUsage'
+        type: array
+      message:
+        example: Request handled successfully
+        type: string
+      status:
+        example: success
+        type: string
+    required:
+    - data
+    - message
+    - status
+    type: object
+  responses.ReportResponse:
+    properties:
+      data:
+        $ref: '#/definitions/services.Report'
+      message:
+        example: Request handled successfully
+        type: string
+      status:
+        example: success
+        type: string
+    required:
+    - data
+    - message
+    - status
+    type: object
+  responses.TooManyRequests:
+    properties:
+      data:
+        $ref: '#/definitions/responses.TooManyRequestsData'
+      message:
+        example: the project can send 60 messages per minute and 60 have been sent
+          in the last minute
+        type: string
+      status:
+        example: error
+        type: string
+    required:
+    - data
+    - message
+    - status
+    type: object
+  responses.TooManyRequestsData:
+    properties:
+      retry_after:
+        example: 60
+        type: integer
+    required:
+    - retry_after
     type: object
   responses.Unauthorized:
     properties:
@@ -1759,6 +2374,337 @@ definitions:
     - message
     - status
     type: object
+  services.OTPVerifyResult:
+    properties:
+      attempts_left:
+        example: 4
+        type: integer
+      expires_at:
+        example: "2022-06-05T14:31:02.302718+03:00"
+        type: string
+      id:
+        example: 32343a19-da5e-4b1b-a767-3298a73703cb
+        type: string
+      message:
+        example: The code is correct
+        type: string
+      status:
+        allOf:
+        - $ref: '#/definitions/entities.OTPStatus'
+        example: verified
+      verified:
+        example: true
+        type: boolean
+    required:
+    - attempts_left
+    - expires_at
+    - id
+    - message
+    - status
+    - verified
+    type: object
+  services.PhoneCandidate:
+    properties:
+      daily_limit:
+        example: 100
+        type: integer
+      in_flight:
+        example: 1
+        type: integer
+      last_heartbeat:
+        example: "2022-06-05T14:26:02.302718+03:00"
+        type: string
+      online:
+        example: true
+        type: boolean
+      phone_number:
+        example: "+18005550199"
+        type: string
+      sent_today:
+        example: 12
+        type: integer
+    required:
+    - daily_limit
+    - in_flight
+    - last_heartbeat
+    - online
+    - phone_number
+    - sent_today
+    type: object
+  services.ProjectWithUsage:
+    properties:
+      allowed_ips:
+        description: AllowedIPs is a list of IP addresses or CIDR ranges which can
+          use the API key. An empty list allows every IP address.
+        example:
+        - 203.0.113.10
+        - 10.0.0.0/24
+        items:
+          type: string
+        type: array
+      created_at:
+        example: "2022-06-05T14:26:02.302718+03:00"
+        type: string
+      daily_limit:
+        description: DailyLimit is the maximum number of messages the project can
+          queue in one day. 0 means no limit.
+        example: 1000
+        type: integer
+      id:
+        example: 32343a19-da5e-4b1b-a767-3298a73703cb
+        type: string
+      is_active:
+        description: IsActive is false when the API key has been disabled
+        example: true
+        type: boolean
+      key_prefix:
+        description: KeyPrefix is the start of the API key, used to recognise the
+          key without exposing it
+        example: sk_AbCdEf12
+        type: string
+      last_used_at:
+        example: "2022-06-05T14:26:02.302718+03:00"
+        type: string
+      last_used_ip:
+        example: 203.0.113.10
+        type: string
+      messages_today:
+        example: 25
+        type: integer
+      name:
+        example: Online store
+        type: string
+      phone_numbers:
+        description: PhoneNumbers is the pool of phones the project sends from. An
+          empty list allows every phone on the account.
+        example:
+        - "+18005550199"
+        - "+18005550100"
+        items:
+          type: string
+        type: array
+      rate_limit_per_minute:
+        description: RateLimitPerMinute is the maximum number of messages the project
+          can queue in one minute. 0 means no limit.
+        example: 60
+        type: integer
+      scope:
+        allOf:
+        - $ref: '#/definitions/entities.ProjectScope'
+        description: 'Scope determines which endpoints the API key can call: send
+          or full'
+        example: send
+      updated_at:
+        example: "2022-06-05T14:26:10.303278+03:00"
+        type: string
+      user_id:
+        example: WB7DRDWrJZRGbYrv2CKGkqbzvqdC
+        type: string
+    required:
+    - allowed_ips
+    - created_at
+    - daily_limit
+    - id
+    - is_active
+    - key_prefix
+    - messages_today
+    - name
+    - phone_numbers
+    - rate_limit_per_minute
+    - scope
+    - updated_at
+    - user_id
+    type: object
+  services.Report:
+    properties:
+      days:
+        items:
+          $ref: '#/definitions/services.ReportDay'
+        type: array
+      from:
+        example: "2024-01-01T00:00:00Z"
+        type: string
+      phones:
+        items:
+          $ref: '#/definitions/services.ReportPhone'
+        type: array
+      projects:
+        items:
+          $ref: '#/definitions/services.ReportProject'
+        type: array
+      summary:
+        $ref: '#/definitions/services.ReportCounts'
+      timezone:
+        example: Asia/Dubai
+        type: string
+      to:
+        example: "2024-01-31T00:00:00Z"
+        type: string
+    required:
+    - days
+    - from
+    - phones
+    - projects
+    - summary
+    - timezone
+    - to
+    type: object
+  services.ReportCounts:
+    properties:
+      delivered:
+        example: 90
+        type: integer
+      expired:
+        example: 2
+        type: integer
+      failed:
+        example: 5
+        type: integer
+      queued:
+        example: 3
+        type: integer
+      received:
+        example: 14
+        type: integer
+      sent:
+        example: 20
+        type: integer
+      total:
+        example: 120
+        type: integer
+    required:
+    - delivered
+    - expired
+    - failed
+    - queued
+    - received
+    - sent
+    - total
+    type: object
+  services.ReportDay:
+    properties:
+      date:
+        example: "2024-01-31"
+        type: string
+      delivered:
+        example: 90
+        type: integer
+      expired:
+        example: 2
+        type: integer
+      failed:
+        example: 5
+        type: integer
+      queued:
+        example: 3
+        type: integer
+      received:
+        example: 14
+        type: integer
+      sent:
+        example: 20
+        type: integer
+      total:
+        example: 120
+        type: integer
+    required:
+    - date
+    - delivered
+    - expired
+    - failed
+    - queued
+    - received
+    - sent
+    - total
+    type: object
+  services.ReportPhone:
+    properties:
+      daily_limit:
+        example: 100
+        type: integer
+      delivered:
+        example: 90
+        type: integer
+      expired:
+        example: 2
+        type: integer
+      failed:
+        example: 5
+        type: integer
+      online:
+        example: true
+        type: boolean
+      phone_number:
+        example: "+18005550199"
+        type: string
+      queued:
+        example: 3
+        type: integer
+      received:
+        example: 14
+        type: integer
+      sent:
+        example: 20
+        type: integer
+      sent_today:
+        example: 12
+        type: integer
+      total:
+        example: 120
+        type: integer
+    required:
+    - daily_limit
+    - delivered
+    - expired
+    - failed
+    - online
+    - phone_number
+    - queued
+    - received
+    - sent
+    - sent_today
+    - total
+    type: object
+  services.ReportProject:
+    properties:
+      delivered:
+        example: 90
+        type: integer
+      expired:
+        example: 2
+        type: integer
+      failed:
+        example: 5
+        type: integer
+      name:
+        example: Online store
+        type: string
+      project_id:
+        example: 32343a19-da5e-4b1b-a767-3298a73703cb
+        type: string
+      queued:
+        example: 3
+        type: integer
+      received:
+        example: 14
+        type: integer
+      sent:
+        example: 20
+        type: integer
+      total:
+        example: 120
+        type: integer
+    required:
+    - delivered
+    - expired
+    - failed
+    - name
+    - project_id
+    - queued
+    - received
+    - sent
+    - total
+    type: object
 host: sms.cybersigmacs.com
 info:
   contact:
@@ -1880,8 +2826,8 @@ paths:
     post:
       consumes:
       - multipart/form-data
-      description: Sends bulk SMS messages to multiple users based on the CSV or
-        Excel template, which you can download from the Bulk Messages page.
+      description: Sends bulk SMS messages to multiple users based on the CSV or Excel
+        template, which you can download from the Bulk Messages page.
       parameters:
       - description: The Excel or CSV file containing the messages to be sent.
         in: formData
@@ -2889,8 +3835,14 @@ paths:
     post:
       consumes:
       - application/json
-      description: Add bulk SMS messages to be sent by the android phone
+      description: Add bulk SMS messages to be sent by the android phone. Leave "from"
+        empty to spread the messages over your online phones.
       parameters:
+      - description: A unique key for this request. A retried request with the same
+          key returns the first response and does not send the messages again.
+        in: header
+        name: Idempotency-Key
+        type: string
       - description: Bulk send message request payload
         in: body
         name: payload
@@ -2914,10 +3866,22 @@ paths:
           description: Unauthorized
           schema:
             $ref: '#/definitions/responses.Unauthorized'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/responses.Forbidden'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/responses.Conflict'
         "422":
           description: Unprocessable Entity
           schema:
             $ref: '#/definitions/responses.UnprocessableEntity'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/responses.TooManyRequests'
         "500":
           description: Internal Server Error
           schema:
@@ -3113,8 +4077,16 @@ paths:
     post:
       consumes:
       - application/json
-      description: Add a new SMS message to be sent by your Android phone
+      description: Add a new SMS message to be sent by your Android phone. Leave "from"
+        empty to let SigmaMsg pick an online phone. Send "template" and "variables"
+        instead of "content" to use a template. Send an Idempotency-Key header to
+        make the request safe to retry.
       parameters:
+      - description: A unique key for this request. A retried request with the same
+          key returns the first response and does not send the message again.
+        in: header
+        name: Idempotency-Key
+        type: string
       - description: Send message request payload
         in: body
         name: payload
@@ -3136,6 +4108,120 @@ paths:
           description: Unauthorized
           schema:
             $ref: '#/definitions/responses.Unauthorized'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/responses.Forbidden'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/responses.Conflict'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/responses.UnprocessableEntity'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/responses.TooManyRequests'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/responses.InternalServerError'
+      security:
+      - ApiKeyAuth: []
+      summary: Send an SMS message
+      tags:
+      - Messages
+  /otp/send:
+    post:
+      consumes:
+      - application/json
+      description: Send a numeric code by SMS. The code expires after expires_in seconds
+        (default 300) and is blocked after max_attempts wrong codes (default 5). Only
+        one code can be sent to the same phone number every 60 seconds and at most
+        5 codes per hour. Sending a new code makes the older codes for the phone number
+        stop working.
+      parameters:
+      - description: A unique key for this request. A retried request with the same
+          key returns the first response and does not send another code.
+        in: header
+        name: Idempotency-Key
+        type: string
+      - description: Payload of the code
+        in: body
+        name: payload
+        required: true
+        schema:
+          $ref: '#/definitions/requests.OTPSend'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/responses.OTPSentResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/responses.BadRequest'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/responses.Unauthorized'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/responses.Forbidden'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/responses.UnprocessableEntity'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/responses.TooManyRequests'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/responses.InternalServerError'
+      security:
+      - ApiKeyAuth: []
+      summary: Send a one-time password (OTP)
+      tags:
+      - OTP
+  /otp/verify:
+    post:
+      consumes:
+      - application/json
+      description: Check the code a user entered. The response has verified=true when
+        the code is correct. A code can only be verified once.
+      parameters:
+      - description: The phone number (or the id of the code) and the code
+        in: body
+        name: payload
+        required: true
+        schema:
+          $ref: '#/definitions/requests.OTPVerify'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/responses.OTPVerifyResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/responses.BadRequest'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/responses.Unauthorized'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/responses.NotFound'
         "422":
           description: Unprocessable Entity
           schema:
@@ -3146,9 +4232,9 @@ paths:
             $ref: '#/definitions/responses.InternalServerError'
       security:
       - ApiKeyAuth: []
-      summary: Send an SMS message
+      summary: Verify a one-time password (OTP)
       tags:
-      - Messages
+      - OTP
   /phone-api-keys:
     get:
       consumes:
@@ -3513,6 +4599,307 @@ paths:
       summary: Upserts the FCM token of a phone
       tags:
       - Phones
+  /projects:
+    get:
+      description: Get the projects of a user with the number of messages each project
+        has sent today. The API keys are never returned here.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/responses.ProjectsResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/responses.Unauthorized'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/responses.InternalServerError'
+      security:
+      - ApiKeyAuth: []
+      summary: Get the projects of a user
+      tags:
+      - Projects
+    post:
+      consumes:
+      - application/json
+      description: Create a project with its own API key. The API key is only returned
+        in this response, so store it in a safe place.
+      parameters:
+      - description: Payload of the new project
+        in: body
+        name: payload
+        required: true
+        schema:
+          $ref: '#/definitions/requests.ProjectStore'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/responses.ProjectWithAPIKeyResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/responses.BadRequest'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/responses.Unauthorized'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/responses.UnprocessableEntity'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/responses.InternalServerError'
+      security:
+      - ApiKeyAuth: []
+      summary: Create a project
+      tags:
+      - Projects
+  /projects/{projectID}:
+    delete:
+      description: Delete a project. Its API key stops working immediately. Messages
+        sent by the project are kept.
+      parameters:
+      - default: 32343a19-da5e-4b1b-a767-3298a73703ca
+        description: ID of the project
+        in: path
+        name: projectID
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: No Content
+          schema:
+            $ref: '#/definitions/responses.NoContent'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/responses.Unauthorized'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/responses.NotFound'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/responses.UnprocessableEntity'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/responses.InternalServerError'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete a project
+      tags:
+      - Projects
+    get:
+      description: Get a project with the number of messages it has sent today
+      parameters:
+      - default: 32343a19-da5e-4b1b-a767-3298a73703ca
+        description: ID of the project
+        in: path
+        name: projectID
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/responses.ProjectResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/responses.Unauthorized'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/responses.NotFound'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/responses.UnprocessableEntity'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/responses.InternalServerError'
+      security:
+      - ApiKeyAuth: []
+      summary: Get a project
+      tags:
+      - Projects
+    put:
+      consumes:
+      - application/json
+      description: Update the name, scope, allowed IPs, phone pool and limits of a
+        project. Set is_active to false to disable its API key.
+      parameters:
+      - default: 32343a19-da5e-4b1b-a767-3298a73703ca
+        description: ID of the project
+        in: path
+        name: projectID
+        required: true
+        type: string
+      - description: Payload of the project
+        in: body
+        name: payload
+        required: true
+        schema:
+          $ref: '#/definitions/requests.ProjectUpdate'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/responses.ProjectResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/responses.BadRequest'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/responses.Unauthorized'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/responses.NotFound'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/responses.UnprocessableEntity'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/responses.InternalServerError'
+      security:
+      - ApiKeyAuth: []
+      summary: Update a project
+      tags:
+      - Projects
+  /projects/{projectID}/rotate-key:
+    post:
+      description: Replace the API key of a project. The old API key stops working
+        immediately. The new API key is only returned in this response.
+      parameters:
+      - default: 32343a19-da5e-4b1b-a767-3298a73703ca
+        description: ID of the project
+        in: path
+        name: projectID
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/responses.ProjectWithAPIKeyResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/responses.Unauthorized'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/responses.NotFound'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/responses.UnprocessableEntity'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/responses.InternalServerError'
+      security:
+      - ApiKeyAuth: []
+      summary: Create a new API key for a project
+      tags:
+      - Projects
+  /projects/current:
+    get:
+      description: Get the project of the project API key in the request, its usage
+        today and the phones it can send from. Use it to check that an API key works.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/responses.CurrentProjectResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/responses.Unauthorized'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/responses.NotFound'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/responses.InternalServerError'
+      security:
+      - ApiKeyAuth: []
+      summary: Get the project of the API key
+      tags:
+      - Projects
+  /reports:
+    get:
+      description: Get the number of messages per status for each day, project and
+        phone. Days start at midnight in the timezone of your account.
+      parameters:
+      - default: 30
+        description: number of days in the report
+        in: query
+        maximum: 90
+        minimum: 1
+        name: days
+        type: integer
+      - description: only count the messages of this project
+        in: query
+        name: project_id
+        type: string
+      - description: only count the messages of this phone number
+        in: query
+        name: owner
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/responses.ReportResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/responses.Unauthorized'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/responses.UnprocessableEntity'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/responses.InternalServerError'
+      security:
+      - ApiKeyAuth: []
+      summary: Get a report of sent and failed messages
+      tags:
+      - Reports
   /send-schedules:
     get:
       description: List all send schedules owned by the authenticated user.
@@ -3662,6 +5049,157 @@ paths:
       summary: Update send schedule
       tags:
       - SendSchedules
+  /templates:
+    get:
+      description: Get the message templates of a user with the names of their variables
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/responses.MessageTemplatesResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/responses.Unauthorized'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/responses.InternalServerError'
+      security:
+      - ApiKeyAuth: []
+      summary: Get message templates
+      tags:
+      - Templates
+    post:
+      consumes:
+      - application/json
+      description: Create a message template. Put variables in double curly braces
+        e.g. "Hi {{name}}, your order {{order_id}} has shipped." Send it with the
+        template name and the variables in POST /messages/send.
+      parameters:
+      - description: Payload of the template
+        in: body
+        name: payload
+        required: true
+        schema:
+          $ref: '#/definitions/requests.MessageTemplateStore'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/responses.MessageTemplateResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/responses.BadRequest'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/responses.Unauthorized'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/responses.UnprocessableEntity'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/responses.InternalServerError'
+      security:
+      - ApiKeyAuth: []
+      summary: Create a message template
+      tags:
+      - Templates
+  /templates/{templateID}:
+    delete:
+      description: Delete a message template
+      parameters:
+      - default: 32343a19-da5e-4b1b-a767-3298a73703ca
+        description: ID of the template
+        in: path
+        name: templateID
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: No Content
+          schema:
+            $ref: '#/definitions/responses.NoContent'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/responses.Unauthorized'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/responses.NotFound'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/responses.UnprocessableEntity'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/responses.InternalServerError'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete a message template
+      tags:
+      - Templates
+    put:
+      consumes:
+      - application/json
+      description: Update the name and content of a message template
+      parameters:
+      - default: 32343a19-da5e-4b1b-a767-3298a73703ca
+        description: ID of the template
+        in: path
+        name: templateID
+        required: true
+        type: string
+      - description: Payload of the template
+        in: body
+        name: payload
+        required: true
+        schema:
+          $ref: '#/definitions/requests.MessageTemplateStore'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/responses.MessageTemplateResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/responses.BadRequest'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/responses.Unauthorized'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/responses.NotFound'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/responses.UnprocessableEntity'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/responses.InternalServerError'
+      security:
+      - ApiKeyAuth: []
+      summary: Update a message template
+      tags:
+      - Templates
   /users/{userID}/api-keys:
     delete:
       consumes:

@@ -26,7 +26,7 @@ go test ./...
 go test ./pkg/services/ -run TestMessageService
 
 # Generate Swagger docs (required after changing API annotations)
-swag init --requiredByDefault --parseDependency --parseInternal
+swag init --requiredByDefault --parseDependency --parseInternal --templateDelims '[[,]]'
 
 # Pre-commit hooks run: go-fumpt, go-imports, go-lint, go-mod-tidy
 ```

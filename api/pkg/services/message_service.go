@@ -38,6 +38,8 @@ type MessageService struct {
 	repository           repositories.MessageRepository
 	attachmentRepository repositories.AttachmentRepository
 	apiBaseURL           string
+	router               *PhoneRouter
+	projectRepository    repositories.ProjectRepository
 }
 
 // NewMessageService creates a new MessageService
@@ -49,6 +51,8 @@ func NewMessageService(
 	phoneService *PhoneService,
 	attachmentRepository repositories.AttachmentRepository,
 	apiBaseURL string,
+	router *PhoneRouter,
+	projectRepository repositories.ProjectRepository,
 ) (s *MessageService) {
 	return &MessageService{
 		logger:               logger.WithService(fmt.Sprintf("%T", s)),
@@ -58,6 +62,8 @@ func NewMessageService(
 		eventDispatcher:      eventDispatcher,
 		attachmentRepository: attachmentRepository,
 		apiBaseURL:           apiBaseURL,
+		router:               router,
+		projectRepository:    projectRepository,
 	}
 }
 
@@ -91,6 +97,7 @@ func (service *MessageService) GetOutstanding(ctx context.Context, params Messag
 		UserID:    message.UserID,
 		Content:   message.Content,
 		SIM:       message.SIM,
+		ProjectID: message.ProjectID,
 	})
 	if err != nil {
 		return nil, service.tracer.WrapErrorSpan(span, stacktrace.Propagatef(err, "cannot create [%T] for message with ID [%s]", event, message.ID))
@@ -376,6 +383,7 @@ func (service *MessageService) handleMessageSentEvent(ctx context.Context, param
 		Encrypted: message.Encrypted,
 		Content:   message.Content,
 		SIM:       message.SIM,
+		ProjectID: message.ProjectID,
 	})
 	if err != nil {
 		return service.tracer.WrapErrorSpan(span, stacktrace.Propagatef(err, "cannot create event [%s] for message [%s]", events.EventTypeMessagePhoneSent, message.ID))
@@ -401,6 +409,7 @@ func (service *MessageService) handleMessageDeliveredEvent(ctx context.Context, 
 		Contact:   message.Contact,
 		Content:   message.Content,
 		SIM:       message.SIM,
+		ProjectID: message.ProjectID,
 	})
 	if err != nil {
 		return service.tracer.WrapErrorSpan(span, stacktrace.Propagatef(err, "cannot create event [%s] for message [%s]", events.EventTypeMessagePhoneSent, message.ID))
@@ -421,6 +430,12 @@ func (service *MessageService) handleMessageFailedEvent(ctx context.Context, par
 		errorMessage = service.enrichErrorMessage(*params.ErrorMessage)
 	}
 
+	if rerouted, err := service.reroute(ctx, params.Source, message, fmt.Sprintf("the phone could not send the message: %s", errorMessage)); err != nil {
+		service.tracer.CtxLogger(service.logger, span).Error(stacktrace.Propagatef(err, "cannot move failed message [%s] to another phone", message.ID))
+	} else if rerouted {
+		return nil
+	}
+
 	event, err := service.createMessageSendFailedEvent(params.Source, events.MessageSendFailedPayload{
 		ID:           message.ID,
 		Owner:        message.Owner,
@@ -432,6 +447,7 @@ func (service *MessageService) handleMessageFailedEvent(ctx context.Context, par
 		UserID:       message.UserID,
 		Content:      message.Content,
 		SIM:          message.SIM,
+		ProjectID:    message.ProjectID,
 	})
 	if err != nil {
 		return service.tracer.WrapErrorSpan(span, stacktrace.Propagatef(err, "cannot create event [%s] for message [%s]", events.EventTypeMessageSendFailed, message.ID))
@@ -456,6 +472,13 @@ type MessageSendParams struct {
 	UserID            entities.UserID
 	RequestReceivedAt time.Time
 	Index             int
+
+	// ProjectID is the project which sent the message
+	ProjectID *uuid.UUID
+	// AutoRouted is true when SigmaMsg picked the phone which sends the message
+	AutoRouted bool
+	// Template is the name of the template used to create the content
+	Template *string
 }
 
 // SendMessage a new message
@@ -481,6 +504,9 @@ func (service *MessageService) SendMessage(ctx context.Context, params MessageSe
 		ScheduledSendTime: params.SendAt,
 		ExactSendTime:     params.SendAt != nil,
 		SIM:               sim,
+		ProjectID:         params.ProjectID,
+		AutoRouted:        params.AutoRouted,
+		Template:          params.Template,
 	}
 
 	event, err := service.createMessageAPISentEvent(params.Source, eventPayload)
@@ -882,6 +908,7 @@ func (service *MessageService) ScheduleExpirationCheck(ctx context.Context, para
 		MessageID:   params.MessageID,
 		ScheduledAt: params.NotificationSentAt.Add(params.MessageExpirationDuration),
 		UserID:      params.UserID,
+		PhoneID:     params.PhoneID,
 	})
 	if err != nil {
 		return service.tracer.WrapErrorSpan(span, stacktrace.Propagatef(err, "cannot create event [%s] for message with id [%s]", events.EventTypeMessageSendExpiredCheck, params.MessageID))
@@ -899,7 +926,9 @@ func (service *MessageService) ScheduleExpirationCheck(ctx context.Context, para
 type MessageCheckExpired struct {
 	MessageID uuid.UUID
 	UserID    entities.UserID
-	Source    string
+	// PhoneID is the phone which was notified, or uuid.Nil when it is not known
+	PhoneID uuid.UUID
+	Source  string
 }
 
 // CheckExpired checks if a message has expired
@@ -924,6 +953,24 @@ func (service *MessageService) CheckExpired(ctx context.Context, params MessageC
 		return nil
 	}
 
+	// A message which was moved to another phone has a new expiration check for that phone.
+	if params.PhoneID != uuid.Nil && len(message.RoutedOwners) > 1 {
+		phone, phoneErr := service.phoneService.Load(ctx, message.UserID, message.Owner)
+		if phoneErr == nil && phone.ID != params.PhoneID {
+			ctxLogger.Info(fmt.Sprintf("message [%s] was moved to phone [%s], so the expiration check of phone [%s] is skipped", message.ID, phone.ID, params.PhoneID))
+			return nil
+		}
+	}
+
+	// The phone never fetched the message, so it is safe to send it from another phone without sending it twice.
+	if !message.IsSending() {
+		if rerouted, rerouteErr := service.reroute(ctx, params.Source, message, "the phone did not pick up the message in time"); rerouteErr != nil {
+			ctxLogger.Error(stacktrace.Propagatef(rerouteErr, "cannot move expired message [%s] to another phone", message.ID))
+		} else if rerouted {
+			return nil
+		}
+	}
+
 	event, err := service.createMessageSendExpiredEvent(params.Source, events.MessageSendExpiredPayload{
 		MessageID:        message.ID,
 		Owner:            message.Owner,
@@ -936,6 +983,7 @@ func (service *MessageService) CheckExpired(ctx context.Context, params MessageC
 		Timestamp:        time.Now().UTC(),
 		Content:          message.Content,
 		SIM:              message.SIM,
+		ProjectID:        message.ProjectID,
 	})
 	if err != nil {
 		return service.tracer.WrapErrorSpan(span, stacktrace.Propagatef(err, "cannot create event [%s] for message with id [%s]", events.EventTypeMessageSendExpired, params.MessageID))
@@ -1019,6 +1067,13 @@ func (service *MessageService) storeSentMessage(ctx context.Context, payload eve
 		UpdatedAt:         time.Now().UTC(),
 		MaxSendAttempts:   payload.MaxSendAttempts,
 		OrderTimestamp:    timestamp,
+		ProjectID:         payload.ProjectID,
+		AutoRouted:        payload.AutoRouted,
+		Template:          payload.Template,
+	}
+
+	if payload.AutoRouted {
+		message.RoutedOwners = []string{payload.Owner}
 	}
 
 	if err := service.repository.Store(ctx, message); err != nil {
@@ -1099,4 +1154,132 @@ func (service *MessageService) createMessagePhoneDeliveredEvent(source string, p
 
 func (service *MessageService) createMessageSendRetryEvent(source string, payload *events.MessageSendRetryPayload) (cloudevents.Event, error) {
 	return service.createEvent(events.EventTypeMessageSendRetry, source, payload)
+}
+
+// AssignPhones picks the phones which send count auto-routed messages
+func (service *MessageService) AssignPhones(ctx context.Context, userID entities.UserID, pool []string, count int) ([]*entities.Phone, error) {
+	if service.router == nil {
+		return nil, stacktrace.NewErrorWithCodef(ErrCodeNoPhoneAvailable, "automatic phone selection is not configured")
+	}
+	return service.router.Assign(ctx, userID, pool, nil, count)
+}
+
+// PhoneCandidates returns the phones which can send auto-routed messages with their current load
+func (service *MessageService) PhoneCandidates(ctx context.Context, userID entities.UserID, pool []string) ([]*PhoneCandidate, error) {
+	if service.router == nil {
+		return []*PhoneCandidate{}, nil
+	}
+	return service.router.Candidates(ctx, userID, pool, nil)
+}
+
+// reroute moves an auto-routed message to another online phone. It returns false when the message cannot be moved.
+func (service *MessageService) reroute(ctx context.Context, source string, message *entities.Message, reason string) (bool, error) {
+	ctx, span, ctxLogger := service.tracer.StartWithLogger(ctx, service.logger)
+	defer span.End()
+
+	if !message.AutoRouted || service.router == nil {
+		return false, nil
+	}
+
+	var pool []string
+	if message.ProjectID != nil && service.projectRepository != nil {
+		project, err := service.projectRepository.Load(ctx, message.UserID, *message.ProjectID)
+		if err != nil && stacktrace.GetCode(err) != repositories.ErrCodeNotFound {
+			return false, service.tracer.WrapErrorSpan(span, stacktrace.Propagatef(err, "cannot load project [%s] of message [%s]", *message.ProjectID, message.ID))
+		}
+		if project != nil {
+			pool = project.PhoneNumbers
+		}
+	}
+
+	exclude := append([]string{message.Owner}, message.RoutedOwners...)
+	phones, err := service.router.Assign(ctx, message.UserID, pool, exclude, 1)
+	if stacktrace.GetCode(err) == ErrCodeNoPhoneAvailable {
+		ctxLogger.Info(fmt.Sprintf("no other phone can send message [%s] after [%s]: %s", message.ID, reason, err.Error()))
+		return false, nil
+	}
+	if err != nil {
+		return false, service.tracer.WrapErrorSpan(span, stacktrace.Propagatef(err, "cannot pick another phone for message [%s]", message.ID))
+	}
+
+	previousOwner := message.Owner
+	phone := phones[0]
+	message.Reroute(phone.PhoneNumber, phone.SIM, phone.MaxSendAttemptsSanitized(), time.Now().UTC())
+	if err = service.repository.Update(ctx, message); err != nil {
+		return false, service.tracer.WrapErrorSpan(span, stacktrace.Propagatef(err, "cannot move message [%s] to phone [%s]", message.ID, phone.ID))
+	}
+
+	event, err := service.createMessageSendRetryEvent(source, &events.MessageSendRetryPayload{
+		MessageID: message.ID,
+		Timestamp: time.Now().UTC(),
+		Contact:   message.Contact,
+		Owner:     message.Owner,
+		Encrypted: message.Encrypted,
+		UserID:    message.UserID,
+		Content:   message.Content,
+		SIM:       message.SIM,
+	})
+	if err != nil {
+		return false, service.tracer.WrapErrorSpan(span, stacktrace.Propagatef(err, "cannot create [%s] event for rerouted message [%s]", events.EventTypeMessageSendRetry, message.ID))
+	}
+
+	if err = service.eventDispatcher.Dispatch(ctx, event); err != nil {
+		return false, service.tracer.WrapErrorSpan(span, stacktrace.Propagatef(err, "cannot dispatch [%s] event for rerouted message [%s]", event.Type(), message.ID))
+	}
+
+	ctxLogger.Info(fmt.Sprintf("moved message [%s] from phone [%s] to phone [%s] because %s", message.ID, previousOwner, message.Owner, reason))
+	return true, nil
+}
+
+// ErrCodeFromNotAllowed is returned when a project sends a message from a phone which is not in its pool
+const ErrCodeFromNotAllowed = stacktrace.ErrorCode(2011)
+
+// MessageRoute is the phone which sends a message
+type MessageRoute struct {
+	Owner      *phonenumbers.PhoneNumber
+	AutoRouted bool
+	// Index is the position of the message among the messages sent by the same phone in one request
+	Index int
+}
+
+// Route picks the phone of each of count messages. When from is empty, the phones are picked automatically.
+func (service *MessageService) Route(ctx context.Context, userID entities.UserID, project *entities.Project, from string, count int) ([]MessageRoute, error) {
+	ctx, span := service.tracer.Start(ctx)
+	defer span.End()
+
+	routes := make([]MessageRoute, 0, count)
+	if from != "" {
+		if project != nil && !project.CanSendFrom(from) {
+			return nil, service.tracer.WrapErrorSpan(span, stacktrace.NewErrorWithCodef(ErrCodeFromNotAllowed, "the project cannot send messages from [%s]. It can only send from these phone numbers: %v", from, []string(project.PhoneNumbers)))
+		}
+		owner, err := phonenumbers.Parse(from, phonenumbers.UNKNOWN_REGION)
+		if err != nil {
+			return nil, service.tracer.WrapErrorSpan(span, stacktrace.Propagatef(err, "cannot parse phone number [%s]", from))
+		}
+		for i := 0; i < count; i++ {
+			routes = append(routes, MessageRoute{Owner: owner, Index: i})
+		}
+		return routes, nil
+	}
+
+	var pool []string
+	if project != nil {
+		pool = project.PhoneNumbers
+	}
+
+	phones, err := service.AssignPhones(ctx, userID, pool, count)
+	if err != nil {
+		return nil, service.tracer.WrapErrorSpan(span, stacktrace.PropagateWithCodef(err, stacktrace.GetCode(err), "cannot pick phones for [%d] messages", count))
+	}
+
+	perPhone := map[string]int{}
+	for _, phone := range phones {
+		owner, err := phonenumbers.Parse(phone.PhoneNumber, phonenumbers.UNKNOWN_REGION)
+		if err != nil {
+			return nil, service.tracer.WrapErrorSpan(span, stacktrace.Propagatef(err, "cannot parse phone number [%s] of phone [%s]", phone.PhoneNumber, phone.ID))
+		}
+		routes = append(routes, MessageRoute{Owner: owner, AutoRouted: true, Index: perPhone[phone.PhoneNumber]})
+		perPhone[phone.PhoneNumber]++
+	}
+	return routes, nil
 }

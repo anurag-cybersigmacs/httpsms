@@ -80,6 +80,14 @@ func (validator *PhoneHandlerValidator) ValidateUpsert(ctx context.Context, user
 				"min:0",
 				"max:5",
 			},
+			"daily_limit": []string{
+				"min:0",
+				"max:100000",
+			},
+			"daily_limit_alert_percent": []string{
+				"min:0",
+				"max:100",
+			},
 			"sim": []string{
 				"required",
 				"in:" + strings.Join([]string{entities.SIM1.String(), entities.SIM2.String()}, ","),

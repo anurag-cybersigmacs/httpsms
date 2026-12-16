@@ -13,15 +13,17 @@ import (
 	"github.com/NdoleStudio/httpsms/pkg/requests"
 
 	"github.com/NdoleStudio/httpsms/pkg/telemetry"
+	"github.com/google/uuid"
 	"github.com/thedevsaddam/govalidator"
 )
 
 // WebhookHandlerValidator validates models used in handlers.WebhookHandler
 type WebhookHandlerValidator struct {
 	validator
-	logger       telemetry.Logger
-	tracer       telemetry.Tracer
-	phoneService *services.PhoneService
+	logger            telemetry.Logger
+	tracer            telemetry.Tracer
+	phoneService      *services.PhoneService
+	projectRepository repositories.ProjectRepository
 }
 
 // NewWebhookHandlerValidator creates a new handlers.WebhookHandler validator
@@ -29,11 +31,36 @@ func NewWebhookHandlerValidator(
 	logger telemetry.Logger,
 	tracer telemetry.Tracer,
 	phoneService *services.PhoneService,
+	projectRepository repositories.ProjectRepository,
 ) (v *WebhookHandlerValidator) {
 	return &WebhookHandlerValidator{
-		logger:       logger.WithService(fmt.Sprintf("%T", v)),
-		tracer:       tracer,
-		phoneService: phoneService,
+		logger:            logger.WithService(fmt.Sprintf("%T", v)),
+		tracer:            tracer,
+		phoneService:      phoneService,
+		projectRepository: projectRepository,
+	}
+}
+
+// phoneNumberRules makes the phone numbers of a webhook optional when the webhook belongs to a project
+func (validator *WebhookHandlerValidator) phoneNumberRules(projectID string) []string {
+	if projectID != "" {
+		return []string{multipleContactPhoneNumberRule}
+	}
+	return []string{"required", multipleContactPhoneNumberRule}
+}
+
+// validateProject checks that the project of a webhook belongs to the user
+func (validator *WebhookHandlerValidator) validateProject(ctx context.Context, userID entities.UserID, projectID string, result url.Values) {
+	if projectID == "" || validator.projectRepository == nil {
+		return
+	}
+	id, err := uuid.Parse(projectID)
+	if err != nil {
+		result.Add("project_id", "The project_id field must be a valid UUID")
+		return
+	}
+	if _, err = validator.projectRepository.Load(ctx, userID, id); err != nil {
+		result.Add("project_id", fmt.Sprintf("there is no project with ID [%s] on your account", projectID))
 	}
 }
 
@@ -82,14 +109,12 @@ func (validator *WebhookHandlerValidator) ValidateStore(ctx context.Context, use
 				"required",
 				webhookEventsRule,
 			},
-			"phone_numbers": []string{
-				"required",
-				multipleContactPhoneNumberRule,
-			},
+			"phone_numbers": validator.phoneNumberRules(request.ProjectID),
 		},
 	})
 
 	result := v.ValidateStruct()
+	validator.validateProject(ctx, userID, request.ProjectID, result)
 	if len(result) > 0 {
 		return result
 	}
@@ -128,14 +153,12 @@ func (validator *WebhookHandlerValidator) ValidateUpdate(ctx context.Context, us
 				"required",
 				webhookEventsRule,
 			},
-			"phone_numbers": []string{
-				"required",
-				multipleContactPhoneNumberRule,
-			},
+			"phone_numbers": validator.phoneNumberRules(request.ProjectID),
 		},
 	})
 
 	result := v.ValidateStruct()
+	validator.validateProject(ctx, userID, request.ProjectID, result)
 	if len(result) > 0 {
 		return result
 	}

@@ -14,7 +14,8 @@ COPY . .
 RUN go get github.com/swaggo/swag/gen@latest
 RUN go get github.com/swaggo/swag/cmd/swag@latest
 RUN go install github.com/swaggo/swag/cmd/swag
-RUN swag init --requiredByDefault --parseDependency --parseInternal
+# The examples contain {{variables}}, so the docs template uses [[ ]] as its delimiters
+RUN swag init --requiredByDefault --parseDependency --parseInternal --templateDelims '[[,]]'
 
 RUN CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -ldflags "-X main.Version=$VERSION" -o /bin/http-sms .
 

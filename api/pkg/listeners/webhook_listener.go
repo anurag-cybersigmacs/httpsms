@@ -31,16 +31,34 @@ func NewWebhookListener(
 	}
 
 	return l, map[string]events.EventListener{
-		events.EventTypeMessagePhoneReceived:  l.OnMessagePhoneReceived,
-		events.EventTypeMessageSendExpired:    l.OnMessageSendExpired,
-		events.EventTypeMessagePhoneDelivered: l.OnMessagePhoneDelivered,
-		events.EventTypeMessageSendFailed:     l.OnMessageSendFailed,
-		events.EventTypeMessagePhoneSent:      l.OnMessagePhoneSent,
-		events.EventTypePhoneHeartbeatOnline:  l.onPhoneHeartbeatOnline,
-		events.EventTypePhoneHeartbeatOffline: l.onPhoneHeartbeatOffline,
-		events.MessageCallMissed:              l.onMessageCallMissed,
-		events.UserAccountDeleted:             l.onUserAccountDeleted,
+		events.EventTypeMessagePhoneReceived:   l.OnMessagePhoneReceived,
+		events.EventTypeMessageSendExpired:     l.OnMessageSendExpired,
+		events.EventTypeMessagePhoneDelivered:  l.OnMessagePhoneDelivered,
+		events.EventTypeMessageSendFailed:      l.OnMessageSendFailed,
+		events.EventTypeMessagePhoneSent:       l.OnMessagePhoneSent,
+		events.EventTypePhoneHeartbeatOnline:   l.onPhoneHeartbeatOnline,
+		events.EventTypePhoneHeartbeatOffline:  l.onPhoneHeartbeatOffline,
+		events.MessageCallMissed:               l.onMessageCallMissed,
+		events.UserAccountDeleted:              l.onUserAccountDeleted,
+		events.EventTypePhoneDailyLimitWarning: l.onPhoneDailyLimitWarning,
 	}
+}
+
+// onPhoneDailyLimitWarning handles the events.EventTypePhoneDailyLimitWarning event
+func (listener *WebhookListener) onPhoneDailyLimitWarning(ctx context.Context, event cloudevents.Event) error {
+	ctx, span := listener.tracer.Start(ctx)
+	defer span.End()
+
+	var payload events.PhoneDailyLimitWarningPayload
+	if err := event.DataAs(&payload); err != nil {
+		return listener.tracer.WrapErrorSpan(span, stacktrace.Propagatef(err, "cannot decode [%s] into [%T]", event.Data(), payload))
+	}
+
+	if err := listener.service.Send(ctx, payload.UserID, event, payload.Owner); err != nil {
+		return listener.tracer.WrapErrorSpan(span, stacktrace.Propagatef(err, "cannot process [%s] event with ID [%s]", event.Type(), event.ID()))
+	}
+
+	return nil
 }
 
 // OnMessagePhoneReceived handles the events.EventTypeMessagePhoneReceived event

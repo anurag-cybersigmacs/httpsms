@@ -26,4 +26,7 @@ type MessageAPISentPayload struct {
 	Attachments       []string        `json:"attachments"`
 	Encrypted         bool            `json:"encrypted"`
 	SIM               entities.SIM    `json:"sim"`
+	ProjectID         *uuid.UUID      `json:"project_id"`
+	AutoRouted        bool            `json:"auto_routed"`
+	Template          *string         `json:"template"`
 }

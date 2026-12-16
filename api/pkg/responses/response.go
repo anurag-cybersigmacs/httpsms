@@ -59,3 +59,28 @@ type Ok[T any] struct {
 
 // OkString returns a string response
 type OkString Ok[string]
+
+// Forbidden is the response with status code is 403
+type Forbidden struct {
+	Status  string `json:"status" example:"error"`
+	Message string `json:"message" example:"This API key can only send messages"`
+	Data    string `json:"data" example:"The API key has the [send] scope. It can send messages and OTP codes and read the status of its own messages"`
+}
+
+// Conflict is the response with status code is 409
+type Conflict struct {
+	Status  string `json:"status" example:"error"`
+	Message string `json:"message" example:"A request with this Idempotency-Key is still being processed. Retry in a few seconds"`
+}
+
+// TooManyRequestsData is the data of a TooManyRequests response
+type TooManyRequestsData struct {
+	RetryAfter int `json:"retry_after" example:"60"`
+}
+
+// TooManyRequests is the response with status code is 429. The Retry-After header has the number of seconds to wait.
+type TooManyRequests struct {
+	Status  string              `json:"status" example:"error"`
+	Message string              `json:"message" example:"the project can send 60 messages per minute and 60 have been sent in the last minute"`
+	Data    TooManyRequestsData `json:"data"`
+}

@@ -99,6 +99,7 @@ type Container struct {
 	phoneRistrettoCache   *ristretto.Cache[string, *entities.Phone]
 	contactRistrettoCache *ristretto.Cache[string, services.ContactCacheEntry]
 	inMemoryCache         cache.Cache
+	projectService        *services.ProjectService
 }
 
 // NewLiteContainer creates a Container without any routes or listeners
@@ -165,6 +166,9 @@ func NewContainer(projectID string, version string) (container *Container) {
 	container.RegisterMarketingListeners()
 	container.RegisterWebsocketListeners()
 
+	container.RegisterSigmaMsgRoutes()
+	container.RegisterSigmaMsgListeners()
+
 	// this has to be last since it registers the /* route
 	container.RegisterSwaggerRoutes()
 
@@ -209,6 +213,7 @@ func (container *Container) App() (app *fiber.App) {
 	app.Use(middlewares.HTTPRequestLogger(container.Tracer(), container.Logger()))
 	app.Use(middlewares.BearerAuth(container.Logger(), container.Tracer(), container.FirebaseAuthClient()))
 	app.Use(middlewares.APIKeyAuth(container.Logger(), container.Tracer(), container.UserRepository()))
+	app.Use(middlewares.ProjectAPIKeyAuth(container.Logger(), container.Tracer(), container.ProjectService()))
 
 	container.app = app
 	return app
@@ -422,6 +427,22 @@ ALTER TABLE discords ADD CONSTRAINT IF NOT EXISTS uni_discords_server_id CHECK (
 
 	if err = db.AutoMigrate(&entities.Contact{}); err != nil {
 		container.logger.Fatal(stacktrace.Propagatef(err, "cannot migrate %T", &entities.Contact{}))
+	}
+
+	for _, entity := range []any{&entities.Project{}, &entities.MessageTemplate{}, &entities.OTPCode{}, &entities.IdempotencyKey{}} {
+		if err = db.AutoMigrate(entity); err != nil {
+			container.logger.Fatal(stacktrace.Propagatef(err, "cannot migrate %T", entity))
+		}
+	}
+
+	// indexes for reports, project limits and the daily usage of phones
+	for _, statement := range []string{
+		"CREATE INDEX IF NOT EXISTS idx_messages__user_id_created_at ON messages (user_id, created_at)",
+		"CREATE INDEX IF NOT EXISTS idx_messages__project_id_created_at ON messages (project_id, created_at) WHERE project_id IS NOT NULL",
+	} {
+		if err = db.Exec(statement).Error; err != nil {
+			container.logger.Fatal(stacktrace.Propagatef(err, "cannot create index with statement [%s]", statement))
+		}
 	}
 
 	return container.db
@@ -703,6 +724,7 @@ func (container *Container) WebhookHandlerValidator() (validator *validators.Web
 		container.Logger(),
 		container.Tracer(),
 		container.PhoneService(),
+		container.ProjectRepository(),
 	)
 }
 
@@ -1224,6 +1246,9 @@ func (container *Container) MessageHandler() (handler *handlers.MessageHandler) 
 		container.MessageHandlerValidator(),
 		container.BillingService(),
 		container.MessageService(),
+		container.ProjectService(),
+		container.MessageTemplateService(),
+		container.IdempotencyMiddleware(),
 	)
 }
 
@@ -1669,6 +1694,8 @@ func (container *Container) MessageService() (service *services.MessageService) 
 		container.PhoneService(),
 		container.AttachmentRepository(),
 		container.APIBaseURL(),
+		container.PhoneRouter(),
+		container.ProjectRepository(),
 	)
 }
 
@@ -2133,4 +2160,188 @@ func consoleLogger(skipFrameCount int) *zerodriver.Logger {
 
 func isLocal() bool {
 	return os.Getenv("ENV") == "local"
+}
+
+// ProjectRepository creates a new instance of repositories.ProjectRepository
+func (container *Container) ProjectRepository() repositories.ProjectRepository {
+	container.logger.Debug("creating GORM repositories.ProjectRepository")
+	return repositories.NewGormProjectRepository(container.Logger(), container.Tracer(), container.DB())
+}
+
+// OTPCodeRepository creates a new instance of repositories.OTPCodeRepository
+func (container *Container) OTPCodeRepository() repositories.OTPCodeRepository {
+	container.logger.Debug("creating GORM repositories.OTPCodeRepository")
+	return repositories.NewGormOTPCodeRepository(container.Logger(), container.Tracer(), container.DB())
+}
+
+// MessageTemplateRepository creates a new instance of repositories.MessageTemplateRepository
+func (container *Container) MessageTemplateRepository() repositories.MessageTemplateRepository {
+	container.logger.Debug("creating GORM repositories.MessageTemplateRepository")
+	return repositories.NewGormMessageTemplateRepository(container.Logger(), container.Tracer(), container.DB())
+}
+
+// IdempotencyKeyRepository creates a new instance of repositories.IdempotencyKeyRepository
+func (container *Container) IdempotencyKeyRepository() repositories.IdempotencyKeyRepository {
+	container.logger.Debug("creating GORM repositories.IdempotencyKeyRepository")
+	return repositories.NewGormIdempotencyKeyRepository(container.Logger(), container.Tracer(), container.DB())
+}
+
+// MessageStatsRepository creates a new instance of repositories.MessageStatsRepository
+func (container *Container) MessageStatsRepository() repositories.MessageStatsRepository {
+	container.logger.Debug("creating GORM repositories.MessageStatsRepository")
+	return repositories.NewGormMessageStatsRepository(container.Logger(), container.Tracer(), container.DB())
+}
+
+// PhoneRouter creates a new instance of services.PhoneRouter
+func (container *Container) PhoneRouter() *services.PhoneRouter {
+	container.logger.Debug("creating services.PhoneRouter")
+	return services.NewPhoneRouter(
+		container.Logger(),
+		container.Tracer(),
+		container.PhoneRepository(),
+		container.HeartbeatRepository(),
+		container.MessageStatsRepository(),
+		container.UserRepository(),
+	)
+}
+
+// ProjectService returns the shared instance of services.ProjectService. It is shared so that a disabled API key stops working at once.
+func (container *Container) ProjectService() *services.ProjectService {
+	if container.projectService != nil {
+		return container.projectService
+	}
+	container.logger.Debug("creating services.ProjectService")
+	container.projectService = services.NewProjectService(
+		container.Logger(),
+		container.Tracer(),
+		container.ProjectRepository(),
+		container.UserRepository(),
+		container.MessageStatsRepository(),
+	)
+	return container.projectService
+}
+
+// MessageTemplateService creates a new instance of services.MessageTemplateService
+func (container *Container) MessageTemplateService() *services.MessageTemplateService {
+	container.logger.Debug("creating services.MessageTemplateService")
+	return services.NewMessageTemplateService(container.Logger(), container.Tracer(), container.MessageTemplateRepository())
+}
+
+// OTPService creates a new instance of services.OTPService
+func (container *Container) OTPService() *services.OTPService {
+	container.logger.Debug("creating services.OTPService")
+	return services.NewOTPService(container.Logger(), container.Tracer(), container.OTPCodeRepository(), container.MessageService())
+}
+
+// ReportService creates a new instance of services.ReportService
+func (container *Container) ReportService() *services.ReportService {
+	container.logger.Debug("creating services.ReportService")
+	return services.NewReportService(
+		container.Logger(),
+		container.Tracer(),
+		container.MessageStatsRepository(),
+		container.ProjectRepository(),
+		container.UserRepository(),
+		container.PhoneRouter(),
+	)
+}
+
+// PhoneUsageService creates a new instance of services.PhoneUsageService
+func (container *Container) PhoneUsageService() *services.PhoneUsageService {
+	container.logger.Debug("creating services.PhoneUsageService")
+	return services.NewPhoneUsageService(
+		container.Logger(),
+		container.Tracer(),
+		container.PhoneRepository(),
+		container.MessageStatsRepository(),
+		container.UserRepository(),
+		container.Cache(),
+		container.EventDispatcher(),
+	)
+}
+
+// IdempotencyMiddleware creates a new instance of middlewares.Idempotency
+func (container *Container) IdempotencyMiddleware() fiber.Handler {
+	container.logger.Debug("creating middlewares.Idempotency")
+	return middlewares.Idempotency(container.Logger(), container.Tracer(), container.IdempotencyKeyRepository())
+}
+
+// ProjectHandler creates a new instance of handlers.ProjectHandler
+func (container *Container) ProjectHandler() *handlers.ProjectHandler {
+	return handlers.NewProjectHandler(
+		container.Logger(),
+		container.Tracer(),
+		validators.NewProjectHandlerValidator(container.Logger(), container.Tracer(), container.PhoneService()),
+		container.ProjectService(),
+		container.MessageService(),
+	)
+}
+
+// MessageTemplateHandler creates a new instance of handlers.MessageTemplateHandler
+func (container *Container) MessageTemplateHandler() *handlers.MessageTemplateHandler {
+	return handlers.NewMessageTemplateHandler(
+		container.Logger(),
+		container.Tracer(),
+		validators.NewMessageTemplateHandlerValidator(container.Logger(), container.Tracer()),
+		container.MessageTemplateService(),
+	)
+}
+
+// OTPHandler creates a new instance of handlers.OTPHandler
+func (container *Container) OTPHandler() *handlers.OTPHandler {
+	return handlers.NewOTPHandler(
+		container.Logger(),
+		container.Tracer(),
+		validators.NewOTPHandlerValidator(container.Logger(), container.Tracer()),
+		container.OTPService(),
+		container.MessageService(),
+		container.ProjectService(),
+		container.MessageTemplateService(),
+		container.BillingService(),
+		container.IdempotencyMiddleware(),
+	)
+}
+
+// ReportHandler creates a new instance of handlers.ReportHandler
+func (container *Container) ReportHandler() *handlers.ReportHandler {
+	return handlers.NewReportHandler(
+		container.Logger(),
+		container.Tracer(),
+		validators.NewReportHandlerValidator(container.Logger(), container.Tracer()),
+		container.ReportService(),
+	)
+}
+
+// RegisterSigmaMsgRoutes registers the routes of projects, templates, OTP codes, reports and the OpenAPI document
+func (container *Container) RegisterSigmaMsgRoutes() {
+	container.logger.Debug("registering SigmaMsg routes")
+	container.ProjectHandler().RegisterRoutes(container.App(), container.AuthenticatedMiddleware())
+	container.MessageTemplateHandler().RegisterRoutes(container.App(), container.AuthenticatedMiddleware())
+	container.OTPHandler().RegisterRoutes(container.App(), container.AuthenticatedMiddleware())
+	container.ReportHandler().RegisterRoutes(container.App(), container.AuthenticatedMiddleware())
+
+	// The OpenAPI document is served under /v1 so that it is available on the public domain for the /docs page and the SDKs
+	container.App().Get("/v1/docs/openapi.json", func(c fiber.Ctx) error {
+		c.Set(fiber.HeaderCacheControl, "public, max-age=300")
+		c.Set(fiber.HeaderContentType, fiber.MIMEApplicationJSONCharsetUTF8)
+		return c.SendString(docs.SwaggerInfo.ReadDoc())
+	})
+}
+
+// RegisterSigmaMsgListeners registers event listeners for listeners.SigmaMsgListener
+func (container *Container) RegisterSigmaMsgListeners() {
+	container.logger.Debug(fmt.Sprintf("registering listeners for %T", listeners.SigmaMsgListener{}))
+	_, routes := listeners.NewSigmaMsgListener(
+		container.Logger(),
+		container.Tracer(),
+		container.PhoneUsageService(),
+		container.ProjectService(),
+		container.MessageTemplateService(),
+		container.OTPService(),
+		container.IdempotencyKeyRepository(),
+	)
+
+	for event, handler := range routes {
+		container.EventDispatcher().Subscribe(event, handler)
+	}
 }

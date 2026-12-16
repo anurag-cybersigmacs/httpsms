@@ -6,17 +6,22 @@ import (
 
 	"github.com/NdoleStudio/httpsms/pkg/entities"
 
-	"github.com/nyaruka/phonenumbers"
-
 	"github.com/NdoleStudio/httpsms/pkg/services"
 )
 
 // MessageBulkSend is the payload for sending bulk SMS messages
 type MessageBulkSend struct {
 	request
-	From    string   `json:"from" example:"+18005550199"`
+	// From is optional. When it is empty, SigmaMsg spreads the messages over your online phones.
+	From    string   `json:"from" example:"+18005550199" validate:"optional"`
 	To      []string `json:"to" example:"+18005550100,+18005550100"`
 	Content string   `json:"content" example:"This is a sample text message"`
+
+	// Template is the optional name of a template. When it is set, content is created from the template and variables.
+	Template string `json:"template" example:"order-shipped" validate:"optional"`
+
+	// Variables are the values of the variables of the template. The same values are used for every recipient.
+	Variables map[string]string `json:"variables" validate:"optional"`
 
 	// Attachments are optional. When you provide a list of attachments, the message will be sent out as an MMS
 	Attachments []string `json:"attachments" validate:"optional"`
@@ -45,26 +50,34 @@ func (input *MessageBulkSend) Sanitize() MessageBulkSend {
 	input.Attachments = attachments
 	input.To = to
 	input.From = input.sanitizeAddress(input.From)
+	input.Template = strings.ToLower(strings.TrimSpace(input.Template))
 	return *input
 }
 
-// ToMessageSendParams converts MessageSend to services.MessageSendParams
-func (input *MessageBulkSend) ToMessageSendParams(userID entities.UserID, source string) []services.MessageSendParams {
-	from, _ := phonenumbers.Parse(input.From, phonenumbers.UNKNOWN_REGION)
+// ToMessageSendParams converts MessageBulkSend to services.MessageSendParams. routes has one route for each recipient.
+func (input *MessageBulkSend) ToMessageSendParams(user entities.AuthContext, source string, content string, routes []services.MessageRoute) []services.MessageSendParams {
+	var template *string
+	if input.Template != "" {
+		template = &input.Template
+	}
 
 	var result []services.MessageSendParams
 	for index, to := range input.To {
+		route := routes[index]
 		result = append(result, services.MessageSendParams{
 			Source:            source,
-			Owner:             from,
+			Owner:             route.Owner,
 			Encrypted:         input.Encrypted,
 			RequestID:         input.sanitizeStringPointer(input.RequestID),
-			UserID:            userID,
+			UserID:            user.ID,
 			RequestReceivedAt: time.Now().UTC(),
 			Contact:           to,
-			Content:           input.Content,
+			Content:           content,
 			Attachments:       input.Attachments,
-			Index:             index,
+			Index:             route.Index,
+			ProjectID:         user.ProjectID,
+			AutoRouted:        route.AutoRouted,
+			Template:          template,
 		})
 	}
 

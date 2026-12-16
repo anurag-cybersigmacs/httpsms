@@ -1502,7 +1502,7 @@
                         "ApiKeyAuth": []
                     }
                 ],
-                "description": "Add bulk SMS messages to be sent by the android phone",
+                "description": "Add bulk SMS messages to be sent by the android phone. Leave \"from\" empty to spread the messages over your online phones.",
                 "consumes": [
                     "application/json"
                 ],
@@ -1514,6 +1514,12 @@
                 ],
                 "summary": "Send bulk SMS messages",
                 "parameters": [
+                    {
+                        "type": "string",
+                        "description": "A unique key for this request. A retried request with the same key returns the first response and does not send the messages again.",
+                        "name": "Idempotency-Key",
+                        "in": "header"
+                    },
                     {
                         "description": "Bulk send message request payload",
                         "name": "payload",
@@ -1546,10 +1552,28 @@
                             "$ref": "#/definitions/responses.Unauthorized"
                         }
                     },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/responses.Forbidden"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/responses.Conflict"
+                        }
+                    },
                     "422": {
                         "description": "Unprocessable Entity",
                         "schema": {
                             "$ref": "#/definitions/responses.UnprocessableEntity"
+                        }
+                    },
+                    "429": {
+                        "description": "Too Many Requests",
+                        "schema": {
+                            "$ref": "#/definitions/responses.TooManyRequests"
                         }
                     },
                     "500": {
@@ -1846,7 +1870,7 @@
                         "ApiKeyAuth": []
                     }
                 ],
-                "description": "Add a new SMS message to be sent by your Android phone",
+                "description": "Add a new SMS message to be sent by your Android phone. Leave \"from\" empty to let SigmaMsg pick an online phone. Send \"template\" and \"variables\" instead of \"content\" to use a template. Send an Idempotency-Key header to make the request safe to retry.",
                 "consumes": [
                     "application/json"
                 ],
@@ -1858,6 +1882,12 @@
                 ],
                 "summary": "Send an SMS message",
                 "parameters": [
+                    {
+                        "type": "string",
+                        "description": "A unique key for this request. A retried request with the same key returns the first response and does not send the message again.",
+                        "name": "Idempotency-Key",
+                        "in": "header"
+                    },
                     {
                         "description": "Send message request payload",
                         "name": "payload",
@@ -1887,10 +1917,28 @@
                             "$ref": "#/definitions/responses.Unauthorized"
                         }
                     },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/responses.Forbidden"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/responses.Conflict"
+                        }
+                    },
                     "422": {
                         "description": "Unprocessable Entity",
                         "schema": {
                             "$ref": "#/definitions/responses.UnprocessableEntity"
+                        }
+                    },
+                    "429": {
+                        "description": "Too Many Requests",
+                        "schema": {
+                            "$ref": "#/definitions/responses.TooManyRequests"
                         }
                     },
                     "500": {
@@ -2078,6 +2126,156 @@
                         "description": "OK",
                         "schema": {
                             "$ref": "#/definitions/responses.MessageResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/responses.BadRequest"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/responses.Unauthorized"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/responses.NotFound"
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
+                        "schema": {
+                            "$ref": "#/definitions/responses.UnprocessableEntity"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/responses.InternalServerError"
+                        }
+                    }
+                }
+            }
+        },
+        "/otp/send": {
+            "post": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "description": "Send a numeric code by SMS. The code expires after expires_in seconds (default 300) and is blocked after max_attempts wrong codes (default 5). Only one code can be sent to the same phone number every 60 seconds and at most 5 codes per hour. Sending a new code makes the older codes for the phone number stop working.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "OTP"
+                ],
+                "summary": "Send a one-time password (OTP)",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "A unique key for this request. A retried request with the same key returns the first response and does not send another code.",
+                        "name": "Idempotency-Key",
+                        "in": "header"
+                    },
+                    {
+                        "description": "Payload of the code",
+                        "name": "payload",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/requests.OTPSend"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/responses.OTPSentResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/responses.BadRequest"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/responses.Unauthorized"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/responses.Forbidden"
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
+                        "schema": {
+                            "$ref": "#/definitions/responses.UnprocessableEntity"
+                        }
+                    },
+                    "429": {
+                        "description": "Too Many Requests",
+                        "schema": {
+                            "$ref": "#/definitions/responses.TooManyRequests"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/responses.InternalServerError"
+                        }
+                    }
+                }
+            }
+        },
+        "/otp/verify": {
+            "post": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "description": "Check the code a user entered. The response has verified=true when the code is correct. A code can only be verified once.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "OTP"
+                ],
+                "summary": "Verify a one-time password (OTP)",
+                "parameters": [
+                    {
+                        "description": "The phone number (or the id of the code) and the code",
+                        "name": "payload",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/requests.OTPVerify"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/responses.OTPVerifyResponse"
                         }
                     },
                     "400": {
@@ -2660,6 +2858,463 @@
                 }
             }
         },
+        "/projects": {
+            "get": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "description": "Get the projects of a user with the number of messages each project has sent today. The API keys are never returned here.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Projects"
+                ],
+                "summary": "Get the projects of a user",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/responses.ProjectsResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/responses.Unauthorized"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/responses.InternalServerError"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "description": "Create a project with its own API key. The API key is only returned in this response, so store it in a safe place.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Projects"
+                ],
+                "summary": "Create a project",
+                "parameters": [
+                    {
+                        "description": "Payload of the new project",
+                        "name": "payload",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/requests.ProjectStore"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "$ref": "#/definitions/responses.ProjectWithAPIKeyResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/responses.BadRequest"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/responses.Unauthorized"
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
+                        "schema": {
+                            "$ref": "#/definitions/responses.UnprocessableEntity"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/responses.InternalServerError"
+                        }
+                    }
+                }
+            }
+        },
+        "/projects/current": {
+            "get": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "description": "Get the project of the project API key in the request, its usage today and the phones it can send from. Use it to check that an API key works.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Projects"
+                ],
+                "summary": "Get the project of the API key",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/responses.CurrentProjectResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/responses.Unauthorized"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/responses.NotFound"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/responses.InternalServerError"
+                        }
+                    }
+                }
+            }
+        },
+        "/projects/{projectID}": {
+            "get": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "description": "Get a project with the number of messages it has sent today",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Projects"
+                ],
+                "summary": "Get a project",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "default": "32343a19-da5e-4b1b-a767-3298a73703ca",
+                        "description": "ID of the project",
+                        "name": "projectID",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/responses.ProjectResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/responses.Unauthorized"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/responses.NotFound"
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
+                        "schema": {
+                            "$ref": "#/definitions/responses.UnprocessableEntity"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/responses.InternalServerError"
+                        }
+                    }
+                }
+            },
+            "put": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "description": "Update the name, scope, allowed IPs, phone pool and limits of a project. Set is_active to false to disable its API key.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Projects"
+                ],
+                "summary": "Update a project",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "default": "32343a19-da5e-4b1b-a767-3298a73703ca",
+                        "description": "ID of the project",
+                        "name": "projectID",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Payload of the project",
+                        "name": "payload",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/requests.ProjectUpdate"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/responses.ProjectResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/responses.BadRequest"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/responses.Unauthorized"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/responses.NotFound"
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
+                        "schema": {
+                            "$ref": "#/definitions/responses.UnprocessableEntity"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/responses.InternalServerError"
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "description": "Delete a project. Its API key stops working immediately. Messages sent by the project are kept.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Projects"
+                ],
+                "summary": "Delete a project",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "default": "32343a19-da5e-4b1b-a767-3298a73703ca",
+                        "description": "ID of the project",
+                        "name": "projectID",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content",
+                        "schema": {
+                            "$ref": "#/definitions/responses.NoContent"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/responses.Unauthorized"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/responses.NotFound"
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
+                        "schema": {
+                            "$ref": "#/definitions/responses.UnprocessableEntity"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/responses.InternalServerError"
+                        }
+                    }
+                }
+            }
+        },
+        "/projects/{projectID}/rotate-key": {
+            "post": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "description": "Replace the API key of a project. The old API key stops working immediately. The new API key is only returned in this response.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Projects"
+                ],
+                "summary": "Create a new API key for a project",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "default": "32343a19-da5e-4b1b-a767-3298a73703ca",
+                        "description": "ID of the project",
+                        "name": "projectID",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/responses.ProjectWithAPIKeyResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/responses.Unauthorized"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/responses.NotFound"
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
+                        "schema": {
+                            "$ref": "#/definitions/responses.UnprocessableEntity"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/responses.InternalServerError"
+                        }
+                    }
+                }
+            }
+        },
+        "/reports": {
+            "get": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "description": "Get the number of messages per status for each day, project and phone. Days start at midnight in the timezone of your account.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Reports"
+                ],
+                "summary": "Get a report of sent and failed messages",
+                "parameters": [
+                    {
+                        "maximum": 90,
+                        "minimum": 1,
+                        "type": "integer",
+                        "default": 30,
+                        "description": "number of days in the report",
+                        "name": "days",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "only count the messages of this project",
+                        "name": "project_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "only count the messages of this phone number",
+                        "name": "owner",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/responses.ReportResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/responses.Unauthorized"
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
+                        "schema": {
+                            "$ref": "#/definitions/responses.UnprocessableEntity"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/responses.InternalServerError"
+                        }
+                    }
+                }
+            }
+        },
         "/send-schedules": {
             "get": {
                 "security": [
@@ -2882,6 +3537,238 @@
                         "description": "Not Found",
                         "schema": {
                             "$ref": "#/definitions/responses.NotFound"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/responses.InternalServerError"
+                        }
+                    }
+                }
+            }
+        },
+        "/templates": {
+            "get": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "description": "Get the message templates of a user with the names of their variables",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Templates"
+                ],
+                "summary": "Get message templates",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/responses.MessageTemplatesResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/responses.Unauthorized"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/responses.InternalServerError"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "description": "Create a message template. Put variables in double curly braces e.g. \"Hi {{name}}, your order {{order_id}} has shipped.\" Send it with the template name and the variables in POST /messages/send.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Templates"
+                ],
+                "summary": "Create a message template",
+                "parameters": [
+                    {
+                        "description": "Payload of the template",
+                        "name": "payload",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/requests.MessageTemplateStore"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "$ref": "#/definitions/responses.MessageTemplateResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/responses.BadRequest"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/responses.Unauthorized"
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
+                        "schema": {
+                            "$ref": "#/definitions/responses.UnprocessableEntity"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/responses.InternalServerError"
+                        }
+                    }
+                }
+            }
+        },
+        "/templates/{templateID}": {
+            "put": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "description": "Update the name and content of a message template",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Templates"
+                ],
+                "summary": "Update a message template",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "default": "32343a19-da5e-4b1b-a767-3298a73703ca",
+                        "description": "ID of the template",
+                        "name": "templateID",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Payload of the template",
+                        "name": "payload",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/requests.MessageTemplateStore"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/responses.MessageTemplateResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/responses.BadRequest"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/responses.Unauthorized"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/responses.NotFound"
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
+                        "schema": {
+                            "$ref": "#/definitions/responses.UnprocessableEntity"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/responses.InternalServerError"
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "description": "Delete a message template",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Templates"
+                ],
+                "summary": "Delete a message template",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "default": "32343a19-da5e-4b1b-a767-3298a73703ca",
+                        "description": "ID of the template",
+                        "name": "templateID",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content",
+                        "schema": {
+                            "$ref": "#/definitions/responses.NoContent"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/responses.Unauthorized"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/responses.NotFound"
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
+                        "schema": {
+                            "$ref": "#/definitions/responses.UnprocessableEntity"
                         }
                     },
                     "500": {
@@ -3975,6 +4862,7 @@
             "type": "object",
             "required": [
                 "attachments",
+                "auto_routed",
                 "contact",
                 "content",
                 "created_at",
@@ -3984,6 +4872,7 @@
                 "order_timestamp",
                 "owner",
                 "request_received_at",
+                "routed_owners",
                 "send_attempt_count",
                 "sim",
                 "status",
@@ -4001,6 +4890,11 @@
                         "https://example.com/image.jpg",
                         "https://example.com/video.mp4"
                     ]
+                },
+                "auto_routed": {
+                    "description": "AutoRouted is true when SigmaMsg picked the phone. Auto-routed messages move to another online phone when a phone fails.",
+                    "type": "boolean",
+                    "example": false
                 },
                 "contact": {
                     "type": "string",
@@ -4054,6 +4948,11 @@
                     "type": "string",
                     "example": "+18005550199"
                 },
+                "project_id": {
+                    "description": "ProjectID is the ID of the project which sent the message with its project API key",
+                    "type": "string",
+                    "example": "32343a19-da5e-4b1b-a767-3298a73703cb"
+                },
                 "received_at": {
                     "type": "string",
                     "example": "2022-06-05T14:26:09.527976+03:00"
@@ -4065,6 +4964,16 @@
                 "request_received_at": {
                     "type": "string",
                     "example": "2022-06-05T14:26:01.520828+03:00"
+                },
+                "routed_owners": {
+                    "description": "RoutedOwners are the phone numbers which have been used to send an auto-routed message, in order",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "example": [
+                        "+18005550199"
+                    ]
                 },
                 "scheduled_at": {
                     "type": "string",
@@ -4099,6 +5008,11 @@
                 "status": {
                     "type": "string",
                     "example": "pending"
+                },
+                "template": {
+                    "description": "Template is the name of the template used to create the content of the message",
+                    "type": "string",
+                    "example": "order-shipped"
                 },
                 "type": {
                     "type": "string",
@@ -4177,6 +5091,54 @@
                 "start_minute": {
                     "type": "integer",
                     "example": 540
+                }
+            }
+        },
+        "entities.MessageTemplateWithVariables": {
+            "type": "object",
+            "required": [
+                "content",
+                "created_at",
+                "id",
+                "name",
+                "updated_at",
+                "user_id",
+                "variables"
+            ],
+            "properties": {
+                "content": {
+                    "type": "string",
+                    "example": "Hi {{name}}, your order {{order_id}} has shipped."
+                },
+                "created_at": {
+                    "type": "string",
+                    "example": "2022-06-05T14:26:02.302718+03:00"
+                },
+                "id": {
+                    "type": "string",
+                    "example": "32343a19-da5e-4b1b-a767-3298a73703cb"
+                },
+                "name": {
+                    "type": "string",
+                    "example": "order-shipped"
+                },
+                "updated_at": {
+                    "type": "string",
+                    "example": "2022-06-05T14:26:10.303278+03:00"
+                },
+                "user_id": {
+                    "type": "string",
+                    "example": "WB7DRDWrJZRGbYrv2CKGkqbzvqdC"
+                },
+                "variables": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "example": [
+                        "name",
+                        "order_id"
+                    ]
                 }
             }
         },
@@ -4260,11 +5222,28 @@
                 }
             }
         },
+        "entities.OTPStatus": {
+            "type": "string",
+            "enum": [
+                "pending",
+                "verified",
+                "expired",
+                "blocked"
+            ],
+            "x-enum-varnames": [
+                "OTPStatusPending",
+                "OTPStatusVerified",
+                "OTPStatusExpired",
+                "OTPStatusBlocked"
+            ]
+        },
         "entities.Phone": {
             "type": "object",
             "required": [
                 "archive_new_outgoing_message_threads",
                 "created_at",
+                "daily_limit",
+                "daily_limit_alert_percent",
                 "id",
                 "max_send_attempts",
                 "message_expiration_seconds",
@@ -4284,6 +5263,16 @@
                 "created_at": {
                     "type": "string",
                     "example": "2022-06-05T14:26:02.302718+03:00"
+                },
+                "daily_limit": {
+                    "description": "DailyLimit is the number of SMS messages the SIM plan allows in one day. 0 means no limit.\nAuto-routed messages skip a phone which has reached its daily limit.",
+                    "type": "integer",
+                    "example": 100
+                },
+                "daily_limit_alert_percent": {
+                    "description": "DailyLimitAlertPercent sends an email and a phone.daily-limit.warning webhook event once a day when this percentage of the daily limit is used.",
+                    "type": "integer",
+                    "example": 80
                 },
                 "fcm_token": {
                     "type": "string",
@@ -4393,6 +5382,121 @@
                 "user_email": {
                     "type": "string",
                     "example": "user@gmail.com"
+                },
+                "user_id": {
+                    "type": "string",
+                    "example": "WB7DRDWrJZRGbYrv2CKGkqbzvqdC"
+                }
+            }
+        },
+        "entities.ProjectScope": {
+            "type": "string",
+            "enum": [
+                "send",
+                "full"
+            ],
+            "x-enum-varnames": [
+                "ProjectScopeSend",
+                "ProjectScopeFull"
+            ]
+        },
+        "entities.ProjectWithAPIKey": {
+            "type": "object",
+            "required": [
+                "allowed_ips",
+                "api_key",
+                "created_at",
+                "daily_limit",
+                "id",
+                "is_active",
+                "key_prefix",
+                "name",
+                "phone_numbers",
+                "rate_limit_per_minute",
+                "scope",
+                "updated_at",
+                "user_id"
+            ],
+            "properties": {
+                "allowed_ips": {
+                    "description": "AllowedIPs is a list of IP addresses or CIDR ranges which can use the API key. An empty list allows every IP address.",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "example": [
+                        "203.0.113.10",
+                        "10.0.0.0/24"
+                    ]
+                },
+                "api_key": {
+                    "description": "APIKey is only returned once. Store it in a safe place.",
+                    "type": "string",
+                    "example": "sk_AbCdEf12xxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+                },
+                "created_at": {
+                    "type": "string",
+                    "example": "2022-06-05T14:26:02.302718+03:00"
+                },
+                "daily_limit": {
+                    "description": "DailyLimit is the maximum number of messages the project can queue in one day. 0 means no limit.",
+                    "type": "integer",
+                    "example": 1000
+                },
+                "id": {
+                    "type": "string",
+                    "example": "32343a19-da5e-4b1b-a767-3298a73703cb"
+                },
+                "is_active": {
+                    "description": "IsActive is false when the API key has been disabled",
+                    "type": "boolean",
+                    "example": true
+                },
+                "key_prefix": {
+                    "description": "KeyPrefix is the start of the API key, used to recognise the key without exposing it",
+                    "type": "string",
+                    "example": "sk_AbCdEf12"
+                },
+                "last_used_at": {
+                    "type": "string",
+                    "example": "2022-06-05T14:26:02.302718+03:00"
+                },
+                "last_used_ip": {
+                    "type": "string",
+                    "example": "203.0.113.10"
+                },
+                "name": {
+                    "type": "string",
+                    "example": "Online store"
+                },
+                "phone_numbers": {
+                    "description": "PhoneNumbers is the pool of phones the project sends from. An empty list allows every phone on the account.",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "example": [
+                        "+18005550199",
+                        "+18005550100"
+                    ]
+                },
+                "rate_limit_per_minute": {
+                    "description": "RateLimitPerMinute is the maximum number of messages the project can queue in one minute. 0 means no limit.",
+                    "type": "integer",
+                    "example": 60
+                },
+                "scope": {
+                    "description": "Scope determines which endpoints the API key can call: send or full",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/entities.ProjectScope"
+                        }
+                    ],
+                    "example": "send"
+                },
+                "updated_at": {
+                    "type": "string",
+                    "example": "2022-06-05T14:26:10.303278+03:00"
                 },
                 "user_id": {
                     "type": "string",
@@ -4566,6 +5670,11 @@
                         "+18005550199",
                         "+18005550100"
                     ]
+                },
+                "project_id": {
+                    "description": "ProjectID limits the webhook to messages sent by one project. Events which do not belong to a project are not sent.",
+                    "type": "string",
+                    "example": "32343a19-da5e-4b1b-a767-3298a73703cb"
                 },
                 "signing_key": {
                     "type": "string",
@@ -4746,7 +5855,6 @@
             "type": "object",
             "required": [
                 "content",
-                "from",
                 "to"
             ],
             "properties": {
@@ -4767,6 +5875,7 @@
                     "example": false
                 },
                 "from": {
+                    "description": "From is optional. When it is empty, SigmaMsg spreads the messages over your online phones.",
                     "type": "string",
                     "example": "+18005550199"
                 },
@@ -4774,6 +5883,11 @@
                     "description": "RequestID is an optional parameter used to track a request from the client's perspective",
                     "type": "string",
                     "example": "153554b5-ae44-44a0-8f4f-7bbac5657ad4"
+                },
+                "template": {
+                    "description": "Template is the optional name of a template. When it is set, content is created from the template and variables.",
+                    "type": "string",
+                    "example": "order-shipped"
                 },
                 "to": {
                     "type": "array",
@@ -4784,6 +5898,13 @@
                         "+18005550100",
                         "+18005550100"
                     ]
+                },
+                "variables": {
+                    "description": "Variables are the values of the variables of the template. The same values are used for every recipient.",
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "string"
+                    }
                 }
             }
         },
@@ -4893,7 +6014,6 @@
             "type": "object",
             "required": [
                 "content",
-                "from",
                 "to"
             ],
             "properties": {
@@ -4918,6 +6038,7 @@
                     "example": false
                 },
                 "from": {
+                    "description": "From is optional. When it is empty, SigmaMsg picks an online phone and moves the message to another phone if that phone fails.",
                     "type": "string",
                     "example": "+18005550199"
                 },
@@ -4931,9 +6052,21 @@
                     "type": "string",
                     "example": "2025-12-19T16:39:57-08:00"
                 },
+                "template": {
+                    "description": "Template is the optional name of a template. When it is set, content is created from the template and variables.",
+                    "type": "string",
+                    "example": "order-shipped"
+                },
                 "to": {
                     "type": "string",
                     "example": "+18005550100"
+                },
+                "variables": {
+                    "description": "Variables are the values of the variables of the template e.g. {\"name\": \"Ali\", \"order_id\": \"1042\"}",
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "string"
+                    }
                 }
             }
         },
@@ -4978,6 +6111,25 @@
                 }
             }
         },
+        "requests.MessageTemplateStore": {
+            "type": "object",
+            "required": [
+                "content",
+                "name"
+            ],
+            "properties": {
+                "content": {
+                    "description": "Content is the message with variables in double curly braces e.g. {{name}}",
+                    "type": "string",
+                    "example": "Hi {{name}}, your order {{order_id}} has shipped."
+                },
+                "name": {
+                    "description": "Name is used to send the template e.g. order-shipped. It can contain lowercase letters, digits, dots, dashes and underscores.",
+                    "type": "string",
+                    "example": "order-shipped"
+                }
+            }
+        },
         "requests.MessageThreadUpdate": {
             "type": "object",
             "properties": {
@@ -4988,6 +6140,79 @@
                 "unread_count": {
                     "type": "integer",
                     "example": 0
+                }
+            }
+        },
+        "requests.OTPSend": {
+            "type": "object",
+            "required": [
+                "to"
+            ],
+            "properties": {
+                "content": {
+                    "description": "Content is optional and must contain {{code}}. It can also contain {{minutes}}.",
+                    "type": "string",
+                    "example": "Your login code is {{code}}. It expires in {{minutes}} minutes."
+                },
+                "expires_in": {
+                    "description": "ExpiresIn is the number of seconds the code can be verified, between 30 and 3600. The default is 300.",
+                    "type": "integer",
+                    "example": 300
+                },
+                "from": {
+                    "description": "From is optional. When it is empty, an online phone is picked automatically.",
+                    "type": "string",
+                    "example": "+18005550199"
+                },
+                "length": {
+                    "description": "Length is the number of digits of the code, between 4 and 10. The default is 6.",
+                    "type": "integer",
+                    "example": 6
+                },
+                "max_attempts": {
+                    "description": "MaxAttempts is the number of wrong codes after which the code is blocked, between 1 and 10. The default is 5.",
+                    "type": "integer",
+                    "example": 5
+                },
+                "template": {
+                    "description": "Template is the optional name of a template which contains {{code}}",
+                    "type": "string",
+                    "example": "login-code"
+                },
+                "to": {
+                    "description": "To is the phone number which receives the code",
+                    "type": "string",
+                    "example": "+18005550100"
+                },
+                "variables": {
+                    "description": "Variables are the values of the other variables of the template",
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "string"
+                    }
+                }
+            }
+        },
+        "requests.OTPVerify": {
+            "type": "object",
+            "required": [
+                "code"
+            ],
+            "properties": {
+                "code": {
+                    "description": "Code is the code the user entered",
+                    "type": "string",
+                    "example": "123456"
+                },
+                "id": {
+                    "description": "ID is the id returned when the code was sent. It is required when to is empty.",
+                    "type": "string",
+                    "example": "32343a19-da5e-4b1b-a767-3298a73703cb"
+                },
+                "to": {
+                    "description": "To is the phone number the code was sent to. It is required when id is empty.",
+                    "type": "string",
+                    "example": "+18005550100"
                 }
             }
         },
@@ -5045,6 +6270,16 @@
                     "type": "boolean",
                     "example": false
                 },
+                "daily_limit": {
+                    "description": "DailyLimit is the number of SMS messages the SIM plan allows in one day. 0 means no limit.",
+                    "type": "integer",
+                    "example": 100
+                },
+                "daily_limit_alert_percent": {
+                    "description": "DailyLimitAlertPercent sends an alert when this percentage of the daily limit is used. 0 disables the early alert.",
+                    "type": "integer",
+                    "example": 80
+                },
                 "fcm_token": {
                     "description": "FcmToken is either a Firebase registration token or a public HTTPS adapter callback URL.",
                     "type": "string",
@@ -5085,6 +6320,107 @@
                     "description": "UnarchiveThread moves an archived thread back to the inbox when a new message is received on this phone.",
                     "type": "boolean",
                     "example": false
+                }
+            }
+        },
+        "requests.ProjectStore": {
+            "type": "object",
+            "required": [
+                "name"
+            ],
+            "properties": {
+                "allowed_ips": {
+                    "description": "AllowedIPs are the IP addresses or CIDR ranges which can use the API key. Leave empty to allow every IP address.",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "example": [
+                        "203.0.113.10",
+                        "10.0.0.0/24"
+                    ]
+                },
+                "daily_limit": {
+                    "description": "DailyLimit is the maximum number of messages per day. 0 means no limit.",
+                    "type": "integer",
+                    "example": 1000
+                },
+                "name": {
+                    "type": "string",
+                    "example": "Online store"
+                },
+                "phone_numbers": {
+                    "description": "PhoneNumbers are the phones the project can send from. Leave empty to allow every phone on the account.",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "example": [
+                        "+18005550199"
+                    ]
+                },
+                "rate_limit_per_minute": {
+                    "description": "RateLimitPerMinute is the maximum number of messages per minute. 0 means no limit.",
+                    "type": "integer",
+                    "example": 60
+                },
+                "scope": {
+                    "description": "Scope is send (default) or full. A send key can only send messages and OTP codes and read its own messages.",
+                    "type": "string",
+                    "example": "send"
+                }
+            }
+        },
+        "requests.ProjectUpdate": {
+            "type": "object",
+            "required": [
+                "name"
+            ],
+            "properties": {
+                "allowed_ips": {
+                    "description": "AllowedIPs are the IP addresses or CIDR ranges which can use the API key. Leave empty to allow every IP address.",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "example": [
+                        "203.0.113.10",
+                        "10.0.0.0/24"
+                    ]
+                },
+                "daily_limit": {
+                    "description": "DailyLimit is the maximum number of messages per day. 0 means no limit.",
+                    "type": "integer",
+                    "example": 1000
+                },
+                "is_active": {
+                    "description": "IsActive disables (false) or enables (true) the API key of the project",
+                    "type": "boolean",
+                    "example": true
+                },
+                "name": {
+                    "type": "string",
+                    "example": "Online store"
+                },
+                "phone_numbers": {
+                    "description": "PhoneNumbers are the phones the project can send from. Leave empty to allow every phone on the account.",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "example": [
+                        "+18005550199"
+                    ]
+                },
+                "rate_limit_per_minute": {
+                    "description": "RateLimitPerMinute is the maximum number of messages per minute. 0 means no limit.",
+                    "type": "integer",
+                    "example": 60
+                },
+                "scope": {
+                    "description": "Scope is send (default) or full. A send key can only send messages and OTP codes and read its own messages.",
+                    "type": "string",
+                    "example": "send"
                 }
             }
         },
@@ -5199,6 +6535,11 @@
                         "+18005550100"
                     ]
                 },
+                "project_id": {
+                    "description": "ProjectID is optional. When it is set, the webhook only receives the events of messages sent by this project, from any phone.",
+                    "type": "string",
+                    "example": "32343a19-da5e-4b1b-a767-3298a73703cb"
+                },
                 "signing_key": {
                     "type": "string"
                 },
@@ -5231,6 +6572,11 @@
                         "+18005550100",
                         "+18005550100"
                     ]
+                },
+                "project_id": {
+                    "description": "ProjectID is optional. When it is set, the webhook only receives the events of messages sent by this project, from any phone.",
+                    "type": "string",
+                    "example": "32343a19-da5e-4b1b-a767-3298a73703cb"
                 },
                 "signing_key": {
                     "type": "string"
@@ -5331,6 +6677,23 @@
                 }
             }
         },
+        "responses.Conflict": {
+            "type": "object",
+            "required": [
+                "message",
+                "status"
+            ],
+            "properties": {
+                "message": {
+                    "type": "string",
+                    "example": "A request with this Idempotency-Key is still being processed. Retry in a few seconds"
+                },
+                "status": {
+                    "type": "string",
+                    "example": "error"
+                }
+            }
+        },
         "responses.ContactResponse": {
             "type": "object",
             "required": [
@@ -5406,6 +6769,45 @@
                 }
             }
         },
+        "responses.CurrentProject": {
+            "type": "object",
+            "required": [
+                "phones",
+                "project"
+            ],
+            "properties": {
+                "phones": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/services.PhoneCandidate"
+                    }
+                },
+                "project": {
+                    "$ref": "#/definitions/services.ProjectWithUsage"
+                }
+            }
+        },
+        "responses.CurrentProjectResponse": {
+            "type": "object",
+            "required": [
+                "data",
+                "message",
+                "status"
+            ],
+            "properties": {
+                "data": {
+                    "$ref": "#/definitions/responses.CurrentProject"
+                },
+                "message": {
+                    "type": "string",
+                    "example": "Request handled successfully"
+                },
+                "status": {
+                    "type": "string",
+                    "example": "success"
+                }
+            }
+        },
         "responses.DiscordResponse": {
             "type": "object",
             "required": [
@@ -5448,6 +6850,28 @@
                 "status": {
                     "type": "string",
                     "example": "success"
+                }
+            }
+        },
+        "responses.Forbidden": {
+            "type": "object",
+            "required": [
+                "data",
+                "message",
+                "status"
+            ],
+            "properties": {
+                "data": {
+                    "type": "string",
+                    "example": "The API key has the [send] scope. It can send messages and OTP codes and read the status of its own messages"
+                },
+                "message": {
+                    "type": "string",
+                    "example": "This API key can only send messages"
+                },
+                "status": {
+                    "type": "string",
+                    "example": "error"
                 }
             }
         },
@@ -5579,6 +7003,51 @@
                 }
             }
         },
+        "responses.MessageTemplateResponse": {
+            "type": "object",
+            "required": [
+                "data",
+                "message",
+                "status"
+            ],
+            "properties": {
+                "data": {
+                    "$ref": "#/definitions/entities.MessageTemplateWithVariables"
+                },
+                "message": {
+                    "type": "string",
+                    "example": "Request handled successfully"
+                },
+                "status": {
+                    "type": "string",
+                    "example": "success"
+                }
+            }
+        },
+        "responses.MessageTemplatesResponse": {
+            "type": "object",
+            "required": [
+                "data",
+                "message",
+                "status"
+            ],
+            "properties": {
+                "data": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/entities.MessageTemplateWithVariables"
+                    }
+                },
+                "message": {
+                    "type": "string",
+                    "example": "Request handled successfully"
+                },
+                "status": {
+                    "type": "string",
+                    "example": "success"
+                }
+            }
+        },
         "responses.MessageThreadResponse": {
             "type": "object",
             "required": [
@@ -5679,6 +7148,74 @@
                 "status": {
                     "type": "string",
                     "example": "error"
+                }
+            }
+        },
+        "responses.OTPSent": {
+            "type": "object",
+            "required": [
+                "expires_at",
+                "id",
+                "message",
+                "to"
+            ],
+            "properties": {
+                "expires_at": {
+                    "type": "string",
+                    "example": "2022-06-05T14:31:02.302718+03:00"
+                },
+                "id": {
+                    "type": "string",
+                    "example": "32343a19-da5e-4b1b-a767-3298a73703cb"
+                },
+                "message": {
+                    "$ref": "#/definitions/entities.Message"
+                },
+                "to": {
+                    "type": "string",
+                    "example": "+18005550100"
+                }
+            }
+        },
+        "responses.OTPSentResponse": {
+            "type": "object",
+            "required": [
+                "data",
+                "message",
+                "status"
+            ],
+            "properties": {
+                "data": {
+                    "$ref": "#/definitions/responses.OTPSent"
+                },
+                "message": {
+                    "type": "string",
+                    "example": "Request handled successfully"
+                },
+                "status": {
+                    "type": "string",
+                    "example": "success"
+                }
+            }
+        },
+        "responses.OTPVerifyResponse": {
+            "type": "object",
+            "required": [
+                "data",
+                "message",
+                "status"
+            ],
+            "properties": {
+                "data": {
+                    "$ref": "#/definitions/services.OTPVerifyResult"
+                },
+                "message": {
+                    "type": "string",
+                    "example": "Request handled successfully"
+                },
+                "status": {
+                    "type": "string",
+                    "example": "success"
                 }
             }
         },
@@ -5807,6 +7344,126 @@
                 "status": {
                     "type": "string",
                     "example": "success"
+                }
+            }
+        },
+        "responses.ProjectResponse": {
+            "type": "object",
+            "required": [
+                "data",
+                "message",
+                "status"
+            ],
+            "properties": {
+                "data": {
+                    "$ref": "#/definitions/services.ProjectWithUsage"
+                },
+                "message": {
+                    "type": "string",
+                    "example": "Request handled successfully"
+                },
+                "status": {
+                    "type": "string",
+                    "example": "success"
+                }
+            }
+        },
+        "responses.ProjectWithAPIKeyResponse": {
+            "type": "object",
+            "required": [
+                "data",
+                "message",
+                "status"
+            ],
+            "properties": {
+                "data": {
+                    "$ref": "#/definitions/entities.ProjectWithAPIKey"
+                },
+                "message": {
+                    "type": "string",
+                    "example": "Request handled successfully"
+                },
+                "status": {
+                    "type": "string",
+                    "example": "success"
+                }
+            }
+        },
+        "responses.ProjectsResponse": {
+            "type": "object",
+            "required": [
+                "data",
+                "message",
+                "status"
+            ],
+            "properties": {
+                "data": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/services.ProjectWithUsage"
+                    }
+                },
+                "message": {
+                    "type": "string",
+                    "example": "Request handled successfully"
+                },
+                "status": {
+                    "type": "string",
+                    "example": "success"
+                }
+            }
+        },
+        "responses.ReportResponse": {
+            "type": "object",
+            "required": [
+                "data",
+                "message",
+                "status"
+            ],
+            "properties": {
+                "data": {
+                    "$ref": "#/definitions/services.Report"
+                },
+                "message": {
+                    "type": "string",
+                    "example": "Request handled successfully"
+                },
+                "status": {
+                    "type": "string",
+                    "example": "success"
+                }
+            }
+        },
+        "responses.TooManyRequests": {
+            "type": "object",
+            "required": [
+                "data",
+                "message",
+                "status"
+            ],
+            "properties": {
+                "data": {
+                    "$ref": "#/definitions/responses.TooManyRequestsData"
+                },
+                "message": {
+                    "type": "string",
+                    "example": "the project can send 60 messages per minute and 60 have been sent in the last minute"
+                },
+                "status": {
+                    "type": "string",
+                    "example": "error"
+                }
+            }
+        },
+        "responses.TooManyRequestsData": {
+            "type": "object",
+            "required": [
+                "retry_after"
+            ],
+            "properties": {
+                "retry_after": {
+                    "type": "integer",
+                    "example": 60
                 }
             }
         },
@@ -6072,6 +7729,437 @@
                 "status": {
                     "type": "string",
                     "example": "success"
+                }
+            }
+        },
+        "services.OTPVerifyResult": {
+            "type": "object",
+            "required": [
+                "attempts_left",
+                "expires_at",
+                "id",
+                "message",
+                "status",
+                "verified"
+            ],
+            "properties": {
+                "attempts_left": {
+                    "type": "integer",
+                    "example": 4
+                },
+                "expires_at": {
+                    "type": "string",
+                    "example": "2022-06-05T14:31:02.302718+03:00"
+                },
+                "id": {
+                    "type": "string",
+                    "example": "32343a19-da5e-4b1b-a767-3298a73703cb"
+                },
+                "message": {
+                    "type": "string",
+                    "example": "The code is correct"
+                },
+                "status": {
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/entities.OTPStatus"
+                        }
+                    ],
+                    "example": "verified"
+                },
+                "verified": {
+                    "type": "boolean",
+                    "example": true
+                }
+            }
+        },
+        "services.PhoneCandidate": {
+            "type": "object",
+            "required": [
+                "daily_limit",
+                "in_flight",
+                "last_heartbeat",
+                "online",
+                "phone_number",
+                "sent_today"
+            ],
+            "properties": {
+                "daily_limit": {
+                    "type": "integer",
+                    "example": 100
+                },
+                "in_flight": {
+                    "type": "integer",
+                    "example": 1
+                },
+                "last_heartbeat": {
+                    "type": "string",
+                    "example": "2022-06-05T14:26:02.302718+03:00"
+                },
+                "online": {
+                    "type": "boolean",
+                    "example": true
+                },
+                "phone_number": {
+                    "type": "string",
+                    "example": "+18005550199"
+                },
+                "sent_today": {
+                    "type": "integer",
+                    "example": 12
+                }
+            }
+        },
+        "services.ProjectWithUsage": {
+            "type": "object",
+            "required": [
+                "allowed_ips",
+                "created_at",
+                "daily_limit",
+                "id",
+                "is_active",
+                "key_prefix",
+                "messages_today",
+                "name",
+                "phone_numbers",
+                "rate_limit_per_minute",
+                "scope",
+                "updated_at",
+                "user_id"
+            ],
+            "properties": {
+                "allowed_ips": {
+                    "description": "AllowedIPs is a list of IP addresses or CIDR ranges which can use the API key. An empty list allows every IP address.",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "example": [
+                        "203.0.113.10",
+                        "10.0.0.0/24"
+                    ]
+                },
+                "created_at": {
+                    "type": "string",
+                    "example": "2022-06-05T14:26:02.302718+03:00"
+                },
+                "daily_limit": {
+                    "description": "DailyLimit is the maximum number of messages the project can queue in one day. 0 means no limit.",
+                    "type": "integer",
+                    "example": 1000
+                },
+                "id": {
+                    "type": "string",
+                    "example": "32343a19-da5e-4b1b-a767-3298a73703cb"
+                },
+                "is_active": {
+                    "description": "IsActive is false when the API key has been disabled",
+                    "type": "boolean",
+                    "example": true
+                },
+                "key_prefix": {
+                    "description": "KeyPrefix is the start of the API key, used to recognise the key without exposing it",
+                    "type": "string",
+                    "example": "sk_AbCdEf12"
+                },
+                "last_used_at": {
+                    "type": "string",
+                    "example": "2022-06-05T14:26:02.302718+03:00"
+                },
+                "last_used_ip": {
+                    "type": "string",
+                    "example": "203.0.113.10"
+                },
+                "messages_today": {
+                    "type": "integer",
+                    "example": 25
+                },
+                "name": {
+                    "type": "string",
+                    "example": "Online store"
+                },
+                "phone_numbers": {
+                    "description": "PhoneNumbers is the pool of phones the project sends from. An empty list allows every phone on the account.",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "example": [
+                        "+18005550199",
+                        "+18005550100"
+                    ]
+                },
+                "rate_limit_per_minute": {
+                    "description": "RateLimitPerMinute is the maximum number of messages the project can queue in one minute. 0 means no limit.",
+                    "type": "integer",
+                    "example": 60
+                },
+                "scope": {
+                    "description": "Scope determines which endpoints the API key can call: send or full",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/entities.ProjectScope"
+                        }
+                    ],
+                    "example": "send"
+                },
+                "updated_at": {
+                    "type": "string",
+                    "example": "2022-06-05T14:26:10.303278+03:00"
+                },
+                "user_id": {
+                    "type": "string",
+                    "example": "WB7DRDWrJZRGbYrv2CKGkqbzvqdC"
+                }
+            }
+        },
+        "services.Report": {
+            "type": "object",
+            "required": [
+                "days",
+                "from",
+                "phones",
+                "projects",
+                "summary",
+                "timezone",
+                "to"
+            ],
+            "properties": {
+                "days": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/services.ReportDay"
+                    }
+                },
+                "from": {
+                    "type": "string",
+                    "example": "2024-01-01T00:00:00Z"
+                },
+                "phones": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/services.ReportPhone"
+                    }
+                },
+                "projects": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/services.ReportProject"
+                    }
+                },
+                "summary": {
+                    "$ref": "#/definitions/services.ReportCounts"
+                },
+                "timezone": {
+                    "type": "string",
+                    "example": "Asia/Dubai"
+                },
+                "to": {
+                    "type": "string",
+                    "example": "2024-01-31T00:00:00Z"
+                }
+            }
+        },
+        "services.ReportCounts": {
+            "type": "object",
+            "required": [
+                "delivered",
+                "expired",
+                "failed",
+                "queued",
+                "received",
+                "sent",
+                "total"
+            ],
+            "properties": {
+                "delivered": {
+                    "type": "integer",
+                    "example": 90
+                },
+                "expired": {
+                    "type": "integer",
+                    "example": 2
+                },
+                "failed": {
+                    "type": "integer",
+                    "example": 5
+                },
+                "queued": {
+                    "type": "integer",
+                    "example": 3
+                },
+                "received": {
+                    "type": "integer",
+                    "example": 14
+                },
+                "sent": {
+                    "type": "integer",
+                    "example": 20
+                },
+                "total": {
+                    "type": "integer",
+                    "example": 120
+                }
+            }
+        },
+        "services.ReportDay": {
+            "type": "object",
+            "required": [
+                "date",
+                "delivered",
+                "expired",
+                "failed",
+                "queued",
+                "received",
+                "sent",
+                "total"
+            ],
+            "properties": {
+                "date": {
+                    "type": "string",
+                    "example": "2024-01-31"
+                },
+                "delivered": {
+                    "type": "integer",
+                    "example": 90
+                },
+                "expired": {
+                    "type": "integer",
+                    "example": 2
+                },
+                "failed": {
+                    "type": "integer",
+                    "example": 5
+                },
+                "queued": {
+                    "type": "integer",
+                    "example": 3
+                },
+                "received": {
+                    "type": "integer",
+                    "example": 14
+                },
+                "sent": {
+                    "type": "integer",
+                    "example": 20
+                },
+                "total": {
+                    "type": "integer",
+                    "example": 120
+                }
+            }
+        },
+        "services.ReportPhone": {
+            "type": "object",
+            "required": [
+                "daily_limit",
+                "delivered",
+                "expired",
+                "failed",
+                "online",
+                "phone_number",
+                "queued",
+                "received",
+                "sent",
+                "sent_today",
+                "total"
+            ],
+            "properties": {
+                "daily_limit": {
+                    "type": "integer",
+                    "example": 100
+                },
+                "delivered": {
+                    "type": "integer",
+                    "example": 90
+                },
+                "expired": {
+                    "type": "integer",
+                    "example": 2
+                },
+                "failed": {
+                    "type": "integer",
+                    "example": 5
+                },
+                "online": {
+                    "type": "boolean",
+                    "example": true
+                },
+                "phone_number": {
+                    "type": "string",
+                    "example": "+18005550199"
+                },
+                "queued": {
+                    "type": "integer",
+                    "example": 3
+                },
+                "received": {
+                    "type": "integer",
+                    "example": 14
+                },
+                "sent": {
+                    "type": "integer",
+                    "example": 20
+                },
+                "sent_today": {
+                    "type": "integer",
+                    "example": 12
+                },
+                "total": {
+                    "type": "integer",
+                    "example": 120
+                }
+            }
+        },
+        "services.ReportProject": {
+            "type": "object",
+            "required": [
+                "delivered",
+                "expired",
+                "failed",
+                "name",
+                "project_id",
+                "queued",
+                "received",
+                "sent",
+                "total"
+            ],
+            "properties": {
+                "delivered": {
+                    "type": "integer",
+                    "example": 90
+                },
+                "expired": {
+                    "type": "integer",
+                    "example": 2
+                },
+                "failed": {
+                    "type": "integer",
+                    "example": 5
+                },
+                "name": {
+                    "type": "string",
+                    "example": "Online store"
+                },
+                "project_id": {
+                    "type": "string",
+                    "example": "32343a19-da5e-4b1b-a767-3298a73703cb"
+                },
+                "queued": {
+                    "type": "integer",
+                    "example": 3
+                },
+                "received": {
+                    "type": "integer",
+                    "example": 14
+                },
+                "sent": {
+                    "type": "integer",
+                    "example": 20
+                },
+                "total": {
+                    "type": "integer",
+                    "example": 120
                 }
             }
         }

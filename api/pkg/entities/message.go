@@ -119,6 +119,44 @@ type Message struct {
 	MaxSendAttempts         uint       `json:"max_send_attempts" example:"1"`
 	ReceivedAt              *time.Time `json:"received_at" example:"2022-06-05T14:26:09.527976+03:00" validate:"optional"`
 	FailureReason           *string    `json:"failure_reason" example:"UNKNOWN" validate:"optional"`
+
+	// ProjectID is the ID of the project which sent the message with its project API key
+	ProjectID *uuid.UUID `json:"project_id" gorm:"type:uuid;index:idx_messages__project_id" example:"32343a19-da5e-4b1b-a767-3298a73703cb" validate:"optional"`
+
+	// AutoRouted is true when SigmaMsg picked the phone. Auto-routed messages move to another online phone when a phone fails.
+	AutoRouted bool `json:"auto_routed" gorm:"default:false" example:"false"`
+
+	// RoutedOwners are the phone numbers which have been used to send an auto-routed message, in order
+	RoutedOwners pq.StringArray `json:"routed_owners" gorm:"type:text[]" swaggertype:"array,string" example:"+18005550199"`
+
+	// Template is the name of the template used to create the content of the message
+	Template *string `json:"template" example:"order-shipped" validate:"optional"`
+}
+
+// HasBeenRoutedTo checks if an auto-routed message has already been sent to a phone number
+func (message *Message) HasBeenRoutedTo(owner string) bool {
+	for _, routed := range message.RoutedOwners {
+		if routed == owner {
+			return true
+		}
+	}
+	return false
+}
+
+// Reroute moves an auto-routed message to another phone so that it can be sent again
+func (message *Message) Reroute(owner string, sim SIM, maxSendAttempts uint, timestamp time.Time) *Message {
+	message.Owner = owner
+	message.SIM = sim
+	if !message.HasBeenRoutedTo(owner) {
+		message.RoutedOwners = append(message.RoutedOwners, owner)
+	}
+	message.MaxSendAttempts = message.SendAttemptCount + maxSendAttempts
+	message.Status = MessageStatusPending
+	message.FailureReason = nil
+	message.FailedAt = nil
+	message.CanBePolled = false
+	message.updateOrderTimestamp(timestamp)
+	return message
 }
 
 // IsSending determines if a message is being sent

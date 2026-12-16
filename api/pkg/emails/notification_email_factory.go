@@ -18,4 +18,7 @@ type NotificationEmailFactory interface {
 
 	// WebhookSendFailed sends an email when the user's webhook message is failed
 	WebhookSendFailed(user *entities.User, payload *events.WebhookSendFailedPayload) (*Email, error)
+
+	// PhoneDailyLimit sends an email when a phone is close to the daily SMS limit of its SIM plan
+	PhoneDailyLimit(user *entities.User, payload *events.PhoneDailyLimitWarningPayload) (*Email, error)
 }

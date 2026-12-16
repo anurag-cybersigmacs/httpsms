@@ -40,6 +40,12 @@ type PhoneUpsert struct {
 	SIM string `json:"sim" example:"SIM1"`
 
 	MessageSendScheduleID string `json:"message_send_schedule_id,omitempty" example:"32343a19-da5e-4b1b-a767-3298a73703cb" validate:"optional"`
+
+	// DailyLimit is the number of SMS messages the SIM plan allows in one day. 0 means no limit.
+	DailyLimit uint `json:"daily_limit" example:"100" validate:"optional"`
+
+	// DailyLimitAlertPercent sends an alert when this percentage of the daily limit is used. 0 disables the early alert.
+	DailyLimitAlertPercent uint `json:"daily_limit_alert_percent" example:"80" validate:"optional"`
 }
 
 // Sanitize sets defaults to MessageOutstanding
@@ -92,6 +98,16 @@ func (input *PhoneUpsert) ToUpsertParams(user entities.AuthContext, source strin
 		archiveNewOutgoingMessageThreads = &input.ArchiveNewOutgoingMessageThreads
 	}
 
+	var dailyLimit *uint
+	if _, exists := fields["daily_limit"]; exists {
+		dailyLimit = &input.DailyLimit
+	}
+
+	var dailyLimitAlertPercent *uint
+	if _, exists := fields["daily_limit_alert_percent"]; exists {
+		dailyLimitAlertPercent = &input.DailyLimitAlertPercent
+	}
+
 	var scheduleID *uuid.UUID
 	if _, exists := fields["message_send_schedule_id"]; exists {
 		if parsed, err := uuid.Parse(strings.TrimSpace(input.MessageSendScheduleID)); err == nil {
@@ -112,5 +128,7 @@ func (input *PhoneUpsert) ToUpsertParams(user entities.AuthContext, source strin
 		UnarchiveThread:                  unarchiveThread,
 		ArchiveNewOutgoingMessageThreads: archiveNewOutgoingMessageThreads,
 		MessageSendScheduleID:            scheduleID,
+		DailyLimit:                       dailyLimit,
+		DailyLimitAlertPercent:           dailyLimitAlertPercent,
 	}
 }

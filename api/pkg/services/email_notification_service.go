@@ -194,6 +194,34 @@ func (service *EmailNotificationService) NotifyDiscordSendFailed(ctx context.Con
 	return nil
 }
 
+// NotifyPhoneDailyLimit sends an email to the user when a phone is close to the daily SMS limit of its SIM plan
+func (service *EmailNotificationService) NotifyPhoneDailyLimit(ctx context.Context, payload *events.PhoneDailyLimitWarningPayload) error {
+	ctx, span, ctxLogger := service.tracer.StartWithLogger(ctx, service.logger)
+	defer span.End()
+
+	user, err := service.userRepository.Load(ctx, payload.UserID)
+	if err != nil {
+		return service.tracer.WrapErrorSpan(span, stacktrace.PropagateWithCodef(err, stacktrace.GetCode(err), "cannot load user with ID [%s] for [%s] event", payload.UserID, events.EventTypePhoneDailyLimitWarning))
+	}
+
+	if !user.NotificationHeartbeatEnabled {
+		ctxLogger.Info(fmt.Sprintf("[%s] email notifications disabled for user [%s]", events.EventTypePhoneDailyLimitWarning, payload.UserID))
+		return nil
+	}
+
+	email, err := service.factory.PhoneDailyLimit(user, payload)
+	if err != nil {
+		return service.tracer.WrapErrorSpan(span, stacktrace.Propagatef(err, "cannot create [%s] email for user [%s]", events.EventTypePhoneDailyLimitWarning, payload.UserID))
+	}
+
+	if err = service.mailer.Send(ctx, email); err != nil {
+		return service.tracer.WrapErrorSpan(span, stacktrace.Propagatef(err, "cannot send [%s] email for user [%s]", events.EventTypePhoneDailyLimitWarning, payload.UserID))
+	}
+
+	ctxLogger.Info(fmt.Sprintf("[%s] email sent to [%s] for phone [%s]", events.EventTypePhoneDailyLimitWarning, user.ID, payload.PhoneID))
+	return nil
+}
+
 func (service *EmailNotificationService) getCacheKey(event string, owner string) string {
 	return fmt.Sprintf("email.%s.%s", event, owner)
 }
