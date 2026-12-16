@@ -1,0 +1,35 @@
+{
+    "name": "cybersigmacs/sigmamsg",
+    "description": "Send SMS, OTP codes and templates through your SigmaMsg phones, with a Laravel facade",
+    "type": "library",
+    "license": "AGPL-3.0-only",
+    "keywords": [
+        "sms",
+        "otp",
+        "sigmamsg",
+        "laravel"
+    ],
+    "require": {
+        "php": ">=8.1",
+        "ext-curl": "*",
+        "ext-json": "*"
+    },
+    "suggest": {
+        "laravel/framework": "Use the SigmaMsg facade, found on its own by Laravel"
+    },
+    "autoload": {
+        "classmap": [
+            "src/"
+        ]
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "SigmaMsg\\Laravel\\SigmaMsgServiceProvider"
+            ],
+            "aliases": {
+                "SigmaMsg": "SigmaMsg\\Laravel\\Facades\\SigmaMsg"
+            }
+        }
+    }
+}

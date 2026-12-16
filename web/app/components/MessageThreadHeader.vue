@@ -16,6 +16,10 @@ import {
   mdiCommentTextMultipleOutline,
   mdiAccountMultiple,
   mdiCircle,
+  mdiKeyVariant,
+  mdiFileDocumentEditOutline,
+  mdiChartBar,
+  mdiBookOpenVariant,
 } from '@mdi/js'
 import type { EntitiesPhone } from '~~/shared/types/api'
 
@@ -220,11 +224,29 @@ async function logout() {
             <template #prepend><v-icon :icon="mdiAccountCog" /></template>
             <v-list-item-title>Settings</v-list-item-title>
           </v-list-item>
+          <v-list-item :to="{ name: 'projects' }">
+            <template #prepend><v-icon :icon="mdiKeyVariant" /></template>
+            <v-list-item-title>Projects &amp; API Keys</v-list-item-title>
+          </v-list-item>
+          <v-list-item :to="{ name: 'message-templates' }">
+            <template #prepend
+              ><v-icon :icon="mdiFileDocumentEditOutline"
+            /></template>
+            <v-list-item-title>Message Templates</v-list-item-title>
+          </v-list-item>
+          <v-list-item :to="{ name: 'reports' }">
+            <template #prepend><v-icon :icon="mdiChartBar" /></template>
+            <v-list-item-title>Reports</v-list-item-title>
+          </v-list-item>
           <v-list-item :to="{ name: 'phone-api-keys' }">
             <template #prepend><v-icon :icon="mdiCellphoneKey" /></template>
             <v-list-item-title :class="{ 'pr-16': lgAndUp }"
               >Phone API Keys</v-list-item-title
             >
+          </v-list-item>
+          <v-list-item to="/docs">
+            <template #prepend><v-icon :icon="mdiBookOpenVariant" /></template>
+            <v-list-item-title>API Docs</v-list-item-title>
           </v-list-item>
           <v-list-item
             v-if="phonesStore.owner"

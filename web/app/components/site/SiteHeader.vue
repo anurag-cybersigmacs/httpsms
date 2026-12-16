@@ -28,6 +28,9 @@ import {
   mdiOpenInNew,
   mdiViewGridPlusOutline,
   mdiApps,
+  mdiBookOpenVariant,
+  mdiShieldKeyOutline,
+  mdiPackageVariantClosed,
 } from '@mdi/js'
 
 const props = defineProps<{
@@ -136,13 +139,13 @@ const groups = computed<NavGroup[]>(() => [
         label: 'REST API',
         text: 'Send, receive and manage',
         icon: mdiApi,
-        to: '/developers#api',
+        to: '/docs#send',
       },
       {
         label: 'Webhooks',
         text: 'Real-time events',
         icon: mdiWebhook,
-        to: '/developers#webhooks',
+        to: '/docs#webhooks',
       },
       {
         label: 'Encryption',
@@ -205,6 +208,24 @@ const groups = computed<NavGroup[]>(() => [
         to: '/developers',
       },
       {
+        label: 'API docs',
+        text: 'Guides and the full API reference',
+        icon: mdiBookOpenVariant,
+        to: '/docs',
+      },
+      {
+        label: 'OTP API',
+        text: 'Send and check one-time passwords',
+        icon: mdiShieldKeyOutline,
+        to: '/docs#otp',
+      },
+      {
+        label: 'SDKs',
+        text: 'Node, Python, PHP, Laravel and Java',
+        icon: mdiPackageVariantClosed,
+        to: '/docs#sdks',
+      },
+      {
         label: 'Code examples',
         text: 'JavaScript, Python, Go and cURL',
         icon: mdiCodeBraces,
@@ -239,6 +260,7 @@ const pageGroup: Record<string, string> = {
   '/features': 'features',
   '/solutions': 'solutions',
   '/developers': 'developers',
+  '/docs': 'developers',
   '/faq': 'resources',
 }
 

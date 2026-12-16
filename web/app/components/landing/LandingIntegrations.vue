@@ -77,7 +77,7 @@ const flows: {
     ],
     link: {
       label: 'Webhook events',
-      to: '/developers#webhooks',
+      to: '/docs#webhooks',
     },
   },
 ]

@@ -10,3 +10,6 @@ pnpm-lock.yaml
 
 # Logs
 *.log
+
+# Copies of /sdks, checked by app/utils/sdkDownloads.test.ts
+public/sdks

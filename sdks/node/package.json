@@ -1,0 +1,32 @@
+{
+  "name": "sigmamsg",
+  "version": "1.0.0",
+  "description": "Send SMS, OTP codes and templates through your SigmaMsg phones",
+  "license": "AGPL-3.0",
+  "type": "module",
+  "main": "./sigmamsg.mjs",
+  "types": "./sigmamsg.d.mts",
+  "exports": {
+    ".": {
+      "types": "./sigmamsg.d.mts",
+      "default": "./sigmamsg.mjs"
+    }
+  },
+  "files": [
+    "sigmamsg.mjs",
+    "sigmamsg.d.mts",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "keywords": [
+    "sms",
+    "otp",
+    "sms-gateway",
+    "sigmamsg"
+  ]
+}

@@ -210,7 +210,7 @@ const baseUrl = computed(() => config.public.apiBaseUrl.replace(/\/$/, ''))
             <NuxtLink to="/developers#code-examples" class="hs-link">
               Code examples <LandingIcon :path="mdiArrowRight" />
             </NuxtLink>
-            <NuxtLink to="/developers#webhooks" class="hs-link">
+            <NuxtLink to="/docs#webhooks" class="hs-link">
               Webhook events <LandingIcon :path="mdiArrowRight" />
             </NuxtLink>
           </div>

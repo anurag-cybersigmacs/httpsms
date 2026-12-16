@@ -76,7 +76,7 @@ const nodes: Record<NodeId, ArchNode> = {
     detail:
       'JSON endpoints for messages, threads, webhooks, phones and heartbeats, callable from any language over plain HTTPS.',
     facts: ['POST /v1/messages/send', 'Message status', 'MMS attachments'],
-    link: { label: 'REST API', to: '/developers#api' },
+    link: { label: 'REST API', to: '/docs#send' },
   },
   webhooks: {
     id: 'webhooks',
@@ -90,7 +90,7 @@ const nodes: Record<NodeId, ArchNode> = {
       'X-Event-Type header',
       'Retry and email alerts',
     ],
-    link: { label: 'Webhooks', to: '/developers#webhooks' },
+    link: { label: 'Webhooks', to: '/docs#webhooks' },
   },
   bulk: {
     id: 'bulk',

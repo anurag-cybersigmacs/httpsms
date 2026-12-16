@@ -29,6 +29,7 @@ import type {
   EntitiesWebhook,
   EntitiesDiscord,
   EntitiesMessageSendSchedule,
+  ServicesProjectWithUsage,
 } from '~~/shared/types/api'
 
 definePageMeta({
@@ -48,6 +49,7 @@ const phonesStore = usePhonesStore()
 const billingStore = useBillingStore()
 const notificationsStore = useNotificationsStore()
 const redirectPreferenceStore = useRedirectPreferenceStore()
+const { useApi } = useApiComposable()
 
 const firebaseUser = ref<FirebaseUser | null>(null)
 const gravatarUrl = ref<string | null>(null)
@@ -129,6 +131,7 @@ const webhookEventOptions = [
   'message.call.missed',
   'phone.heartbeat.offline',
   'phone.heartbeat.online',
+  'phone.daily_limit.warning',
 ]
 
 function resetErrors() {
@@ -210,13 +213,43 @@ const activeWebhook = ref<{
   signing_key: string
   phone_numbers: string[]
   events: string[]
+  project_id: string | null
 }>({
   id: null,
   url: '',
   signing_key: '',
   phone_numbers: [],
   events: ['message.phone.received'],
+  project_id: null,
 })
+
+const projects = ref<ServicesProjectWithUsage[]>([])
+const projectOptions = computed(() =>
+  projects.value.map((project) => ({
+    title: project.name,
+    value: project.id,
+  })),
+)
+
+function projectName(projectId?: string | null): string {
+  if (!projectId) return ''
+  return (
+    projects.value.find((project) => project.id === projectId)?.name ??
+    'Deleted project'
+  )
+}
+
+async function loadProjects() {
+  try {
+    const api = useApi()
+    const response = await api<{ data: ServicesProjectWithUsage[] }>(
+      '/v1/projects',
+    )
+    projects.value = response.data ?? []
+  } catch {
+    projects.value = []
+  }
+}
 
 async function loadWebhooks() {
   loadingWebhooks.value = true
@@ -241,6 +274,7 @@ function onWebhookCreate() {
       'message.send.failed',
       'message.send.expired',
     ],
+    project_id: null,
   }
   showWebhookEdit.value = true
 }
@@ -257,6 +291,7 @@ function onWebhookEdit(webhookId: string) {
       phoneNumbers.value.includes(x),
     ),
     events: webhook.events ?? [],
+    project_id: webhook.project_id ?? null,
   }
   showWebhookEdit.value = true
 }
@@ -268,8 +303,11 @@ async function saveWebhook() {
     const payload = {
       url: activeWebhook.value.url,
       signing_key: activeWebhook.value.signing_key,
-      phone_numbers: activeWebhook.value.phone_numbers,
+      phone_numbers: activeWebhook.value.project_id
+        ? []
+        : activeWebhook.value.phone_numbers,
       events: activeWebhook.value.events,
+      project_id: activeWebhook.value.project_id ?? '',
     }
     if (activeWebhook.value.id) {
       await billingStore.updateWebhook({
@@ -813,6 +851,7 @@ onMounted(async () => {
   await Promise.all([authStore.loadUser(), phonesStore.loadPhones()])
   syncEmailNotifications()
   loadWebhooks()
+  loadProjects()
   if (discordEnabled) loadDiscordIntegrations()
   loadSendSchedules()
   if (route.hash) {
@@ -889,6 +928,13 @@ onMounted(async () => {
               when sending requests to
               <v-code>{{ config.public.apiBaseUrl }}</v-code> endpoints.
             </p>
+            <VAlert type="info" variant="tonal" density="compact" class="mb-4">
+              This key can do everything on your account. To send SMS from your
+              other apps, create a
+              <NuxtLink to="/projects">project</NuxtLink> instead: each one gets
+              its own key which you can limit, disable or replace without
+              touching your other apps.
+            </VAlert>
             <div v-if="apiKey === ''" class="mb-n9 pl-3 pt-5">
               <VProgressCircular
                 :size="20"
@@ -955,7 +1001,7 @@ onMounted(async () => {
                   </VCardActions>
                 </VCard>
               </VDialog>
-              <VBtn v-if="lgAndUp" class="ml-4" to="/developers"
+              <VBtn v-if="lgAndUp" class="ml-4" to="/docs#authentication"
                 >Documentation</VBtn
               >
               <VSpacer />
@@ -1025,6 +1071,7 @@ onMounted(async () => {
                 <tr class="text-uppercase text-title-medium">
                   <th v-if="xlAndUp" class="text-left">ID</th>
                   <th class="text-left text-break">Callback URL</th>
+                  <th v-if="lgAndUp" class="text-left">Messages</th>
                   <th v-if="lgAndUp" class="text-center">Events</th>
                   <th class="text-center">Action</th>
                 </tr>
@@ -1033,6 +1080,18 @@ onMounted(async () => {
                 <tr v-for="webhook in webhooks" :key="webhook.id">
                   <td v-if="xlAndUp" class="text-left">{{ webhook.id }}</td>
                   <td class="text-break">{{ webhook.url }}</td>
+                  <td v-if="lgAndUp" class="text-left">
+                    <VChip
+                      v-if="webhook.project_id"
+                      size="small"
+                      color="primary"
+                      variant="tonal"
+                      >{{ projectName(webhook.project_id) }}</VChip
+                    >
+                    <span v-else class="text-medium-emphasis"
+                      >Selected phones</span
+                    >
+                  </td>
                   <td v-if="lgAndUp" class="text-center">
                     <VChip
                       v-for="event in webhook.events"
@@ -1062,7 +1121,7 @@ onMounted(async () => {
                 <VIcon start :icon="mdiLinkVariant" />
                 Add webhook
               </VBtn>
-              <VBtn v-if="lgAndUp" class="ml-4" to="/developers#webhooks"
+              <VBtn v-if="lgAndUp" class="ml-4" to="/docs#webhooks"
                 >Documentation</VBtn
               >
             </div>
@@ -1134,6 +1193,7 @@ onMounted(async () => {
                   <th class="text-left">Phone Number</th>
                   <th v-if="lgAndUp" class="text-center">Retries</th>
                   <th class="text-center">Rate</th>
+                  <th class="text-center">Daily limit</th>
                   <th class="text-center">Updated At</th>
                   <th class="text-center">Action</th>
                 </tr>
@@ -1152,6 +1212,12 @@ onMounted(async () => {
                       >{{ phone.messages_per_minute }}/min</span
                     >
                     <span v-else>Unlimited</span>
+                  </td>
+                  <td class="text-center">
+                    <span v-if="phone.daily_limit"
+                      >{{ phone.daily_limit }}/day</span
+                    >
+                    <span v-else class="text-medium-emphasis">None</span>
                   </td>
                   <td class="text-center">
                     {{ useFilters().formatTimestamp(phone.updated_at) }}
@@ -1438,6 +1504,22 @@ onMounted(async () => {
                 persistent-hint
               />
               <VSelect
+                v-model="activeWebhook.project_id"
+                :items="projectOptions"
+                label="Project (optional)"
+                clearable
+                variant="outlined"
+                persistent-placeholder
+                placeholder="All messages of the selected phones"
+                class="mt-6"
+                density="compact"
+                :error="errorMessages.has('project_id')"
+                :error-messages="errorMessages.get('project_id')"
+                hint="Pick a project to get events only for the messages sent with its API key"
+                persistent-hint
+              />
+              <VSelect
+                v-if="!activeWebhook.project_id"
                 v-model="activeWebhook.phone_numbers"
                 :items="phoneNumbers"
                 label="Phone Numbers"
@@ -1670,6 +1752,35 @@ onMounted(async () => {
                       (v >= 1 && v <= 5) ||
                       'Max send attempts must be between 1 and 5',
                   ]"
+                />
+                <VTextField
+                  v-model="activePhone.daily_limit"
+                  class="mt-3"
+                  variant="outlined"
+                  type="number"
+                  density="compact"
+                  min="0"
+                  label="Daily SMS limit of the SIM plan"
+                  hint="Projects stop picking this phone when it reaches the limit. 0 means no limit."
+                  persistent-hint
+                  :error-messages="errorMessages.get('daily_limit')"
+                />
+                <VTextField
+                  v-model="activePhone.daily_limit_alert_percent"
+                  class="mt-5"
+                  variant="outlined"
+                  type="number"
+                  density="compact"
+                  min="1"
+                  max="100"
+                  suffix="%"
+                  label="Alert when the phone reaches"
+                  hint="You get an email and a phone.daily_limit.warning webhook event"
+                  persistent-hint
+                  :disabled="!Number(activePhone.daily_limit)"
+                  :error-messages="
+                    errorMessages.get('daily_limit_alert_percent')
+                  "
                 />
                 <VAutocomplete
                   v-model="activePhone.message_send_schedule_id"

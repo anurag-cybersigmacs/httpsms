@@ -25,9 +25,10 @@ const columns = computed<{ title: string; links: FooterLink[] }[]>(() => [
     title: 'Developers',
     links: [
       { label: 'Developer Hub', to: '/developers' },
+      { label: 'API Docs', to: '/docs' },
+      { label: 'SDKs', to: '/docs#sdks' },
       { label: 'Code Examples', to: '/developers#code-examples' },
-      { label: 'REST API', to: '/developers#api' },
-      { label: 'Webhooks', to: '/developers#webhooks' },
+      { label: 'Webhooks', to: '/docs#webhooks' },
     ],
   },
   {

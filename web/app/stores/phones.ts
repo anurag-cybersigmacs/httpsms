@@ -59,6 +59,9 @@ export const usePhonesStore = defineStore('phones', () => {
           missed_call_auto_reply: phone.missed_call_auto_reply,
           max_send_attempts: parseInt(phone.max_send_attempts.toString()),
           messages_per_minute: parseInt(phone.messages_per_minute.toString()),
+          daily_limit: parseInt((phone.daily_limit ?? 0).toString()) || 0,
+          daily_limit_alert_percent:
+            parseInt((phone.daily_limit_alert_percent ?? 80).toString()) || 80,
           message_send_schedule_id: phone.message_send_schedule_id ?? null,
           unarchive_thread: phone.unarchive_thread ?? false,
           archive_new_outgoing_message_threads:

@@ -50,7 +50,7 @@ const useCases: UseCase[] = [
       { from: 'in', text: 'Can I move my booking to Friday?' },
       { from: 'out', text: 'Done! See you on Friday.' },
     ],
-    link: { label: 'Webhook events', to: '/developers#webhooks' },
+    link: { label: 'Webhook events', to: '/docs#webhooks' },
   },
   {
     id: 'automation',

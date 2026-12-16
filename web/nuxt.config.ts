@@ -1,3 +1,5 @@
+import { fileURLToPath } from 'node:url'
+
 // https://nuxt.com/docs/api/configuration/nuxt-config
 // Public URL and name of this deployment.
 const siteUrl = (process.env.APP_URL || 'https://sms.cybersigmacs.com').replace(
@@ -8,6 +10,16 @@ const siteName = process.env.APP_NAME || 'SigmaMsg'
 
 export default defineNuxtConfig({
   compatibilityDate: '2025-01-01',
+
+  hooks: {
+    // Nuxt leaves *.d.ts and *.d.mts files out of the public folder, but the
+    // TypeScript types of the Node SDK in public/sdks are a download.
+    'nitro:init'(nitro) {
+      nitro.options.ignore.push(
+        `!${fileURLToPath(new URL('./public/sdks/**', import.meta.url))}`,
+      )
+    },
+  },
 
   ssr: false,
 
@@ -58,6 +70,9 @@ export default defineNuxtConfig({
       '/heartbeats',
       '/phone-api-keys',
       '/search-messages',
+      '/projects',
+      '/message-templates',
+      '/reports',
     ],
   },
 
@@ -72,6 +87,9 @@ export default defineNuxtConfig({
       '/heartbeats/**',
       '/phone-api-keys',
       '/search-messages',
+      '/projects',
+      '/message-templates',
+      '/reports',
       '/login',
     ],
   },
@@ -177,6 +195,9 @@ export default defineNuxtConfig({
     '/heartbeats/**': { robots: false },
     '/phone-api-keys': { robots: false },
     '/search-messages': { robots: false },
+    '/projects': { robots: false },
+    '/message-templates': { robots: false },
+    '/reports': { robots: false },
   },
 
   app: {

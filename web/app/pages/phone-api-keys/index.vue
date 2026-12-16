@@ -286,13 +286,13 @@ onBeforeUnmount(() => {
               full
               <NuxtLink
                 class="text-decoration-none hover:text-decoration-underline"
-                to="/developers#api"
+                to="/docs#send"
                 >SigmaMsg API</NuxtLink
-              >, use the API key on your
+              >, use a project API key from the
               <NuxtLink
                 class="text-decoration-none hover:text-decoration-underline"
-                to="/settings"
-                >account settings page</NuxtLink
+                to="/projects"
+                >Projects &amp; API Keys page</NuxtLink
               >
               instead.
             </p>

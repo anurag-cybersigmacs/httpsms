@@ -29,6 +29,18 @@ export enum EntitiesSIM {
   SIM2 = "SIM2",
 }
 
+export enum EntitiesProjectScope {
+  ProjectScopeSend = "send",
+  ProjectScopeFull = "full",
+}
+
+export enum EntitiesOTPStatus {
+  OTPStatusPending = "pending",
+  OTPStatusVerified = "verified",
+  OTPStatusExpired = "expired",
+  OTPStatusBlocked = "blocked",
+}
+
 export interface EntitiesBillingUsage {
   /** @example "2022-06-05T14:26:02.302718+03:00" */
   created_at: string;
@@ -124,6 +136,11 @@ export interface EntitiesHeartbeat {
 export interface EntitiesMessage {
   /** @example ["https://example.com/image.jpg","https://example.com/video.mp4"] */
   attachments: string[];
+  /**
+   * AutoRouted is true when SigmaMsg picked the phone. Auto-routed messages move to another online phone when a phone fails.
+   * @example false
+   */
+  auto_routed: boolean;
   /** @example "+18005550100" */
   contact: string;
   /** @example "This is a sample text message" */
@@ -150,12 +167,22 @@ export interface EntitiesMessage {
   order_timestamp: string;
   /** @example "+18005550199" */
   owner: string;
+  /**
+   * ProjectID is the ID of the project which sent the message with its project API key
+   * @example "32343a19-da5e-4b1b-a767-3298a73703cb"
+   */
+  project_id?: string;
   /** @example "2022-06-05T14:26:09.527976+03:00" */
   received_at?: string;
   /** @example "153554b5-ae44-44a0-8f4f-7bbac5657ad4" */
   request_id?: string;
   /** @example "2022-06-05T14:26:01.520828+03:00" */
   request_received_at: string;
+  /**
+   * RoutedOwners are the phone numbers which have been used to send an auto-routed message, in order
+   * @example ["+18005550199"]
+   */
+  routed_owners: string[];
   /** @example "2022-06-05T14:26:09.527976+03:00" */
   scheduled_at?: string;
   /** @example "2022-06-05T14:26:09.527976+03:00" */
@@ -179,6 +206,11 @@ export interface EntitiesMessage {
   sim: EntitiesSIM;
   /** @example "pending" */
   status: string;
+  /**
+   * Template is the name of the template used to create the content of the message
+   * @example "order-shipped"
+   */
+  template?: string;
   /** @example "mobile-terminated" */
   type: string;
   /** @example "2022-06-05T14:26:10.303278+03:00" */
@@ -210,6 +242,23 @@ export interface EntitiesMessageSendScheduleWindow {
   end_minute: number;
   /** @example 540 */
   start_minute: number;
+}
+
+export interface EntitiesMessageTemplateWithVariables {
+  /** @example "Hi {{name}}, your order {{order_id}} has shipped." */
+  content: string;
+  /** @example "2022-06-05T14:26:02.302718+03:00" */
+  created_at: string;
+  /** @example "32343a19-da5e-4b1b-a767-3298a73703cb" */
+  id: string;
+  /** @example "order-shipped" */
+  name: string;
+  /** @example "2022-06-05T14:26:10.303278+03:00" */
+  updated_at: string;
+  /** @example "WB7DRDWrJZRGbYrv2CKGkqbzvqdC" */
+  user_id: string;
+  /** @example ["name","order_id"] */
+  variables: string[];
 }
 
 export interface EntitiesMessageThread {
@@ -251,6 +300,17 @@ export interface EntitiesPhone {
   archive_new_outgoing_message_threads: boolean;
   /** @example "2022-06-05T14:26:02.302718+03:00" */
   created_at: string;
+  /**
+   * DailyLimit is the number of SMS messages the SIM plan allows in one day. 0 means no limit.
+   * Auto-routed messages skip a phone which has reached its daily limit.
+   * @example 100
+   */
+  daily_limit: number;
+  /**
+   * DailyLimitAlertPercent sends an email and a phone.daily-limit.warning webhook event once a day when this percentage of the daily limit is used.
+   * @example 80
+   */
+  daily_limit_alert_percent: number;
   /** @example "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzd....." */
   fcm_token?: string;
   /** @example "32343a19-da5e-4b1b-a767-3298a73703cb" */
@@ -303,6 +363,63 @@ export interface EntitiesPhoneAPIKey {
   user_id: string;
 }
 
+export interface EntitiesProjectWithAPIKey {
+  /**
+   * AllowedIPs is a list of IP addresses or CIDR ranges which can use the API key. An empty list allows every IP address.
+   * @example ["203.0.113.10","10.0.0.0/24"]
+   */
+  allowed_ips: string[];
+  /**
+   * APIKey is only returned once. Store it in a safe place.
+   * @example "sk_AbCdEf12xxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   */
+  api_key: string;
+  /** @example "2022-06-05T14:26:02.302718+03:00" */
+  created_at: string;
+  /**
+   * DailyLimit is the maximum number of messages the project can queue in one day. 0 means no limit.
+   * @example 1000
+   */
+  daily_limit: number;
+  /** @example "32343a19-da5e-4b1b-a767-3298a73703cb" */
+  id: string;
+  /**
+   * IsActive is false when the API key has been disabled
+   * @example true
+   */
+  is_active: boolean;
+  /**
+   * KeyPrefix is the start of the API key, used to recognise the key without exposing it
+   * @example "sk_AbCdEf12"
+   */
+  key_prefix: string;
+  /** @example "2022-06-05T14:26:02.302718+03:00" */
+  last_used_at?: string;
+  /** @example "203.0.113.10" */
+  last_used_ip?: string;
+  /** @example "Online store" */
+  name: string;
+  /**
+   * PhoneNumbers is the pool of phones the project sends from. An empty list allows every phone on the account.
+   * @example ["+18005550199","+18005550100"]
+   */
+  phone_numbers: string[];
+  /**
+   * RateLimitPerMinute is the maximum number of messages the project can queue in one minute. 0 means no limit.
+   * @example 60
+   */
+  rate_limit_per_minute: number;
+  /**
+   * Scope determines which endpoints the API key can call: send or full
+   * @example "send"
+   */
+  scope: EntitiesProjectScope;
+  /** @example "2022-06-05T14:26:10.303278+03:00" */
+  updated_at: string;
+  /** @example "WB7DRDWrJZRGbYrv2CKGkqbzvqdC" */
+  user_id: string;
+}
+
 export interface EntitiesUser {
   /** @example "32343a19-da5e-4b1b-a767-3298a73703cb" */
   active_phone_id?: string;
@@ -347,6 +464,11 @@ export interface EntitiesWebhook {
   id: string;
   /** @example ["+18005550199","+18005550100"] */
   phone_numbers: string[];
+  /**
+   * ProjectID limits the webhook to messages sent by one project. Events which do not belong to a project are not sent.
+   * @example "32343a19-da5e-4b1b-a767-3298a73703cb"
+   */
+  project_id?: string;
   /** @example "DGW8NwQp7mxKaSZ72Xq9v67SLqSbWQvckzzmK8D6rvd7NywSEkdMJtuxKyEkYnCY" */
   signing_key: string;
   /** @example "2022-06-05T14:26:10.303278+03:00" */
@@ -422,15 +544,25 @@ export interface RequestsMessageBulkSend {
    * @example false
    */
   encrypted?: boolean;
-  /** @example "+18005550199" */
-  from: string;
+  /**
+   * From is optional. When it is empty, SigmaMsg spreads the messages over your online phones.
+   * @example "+18005550199"
+   */
+  from?: string;
   /**
    * RequestID is an optional parameter used to track a request from the client's perspective
    * @example "153554b5-ae44-44a0-8f4f-7bbac5657ad4"
    */
   request_id?: string;
+  /**
+   * Template is the optional name of a template. When it is set, content is created from the template and variables.
+   * @example "order-shipped"
+   */
+  template?: string;
   /** @example ["+18005550100","+18005550100"] */
   to: string[];
+  /** Variables are the values of the variables of the template. The same values are used for every recipient. */
+  variables?: Record<string, string>;
 }
 
 export interface RequestsMessageCallMissed {
@@ -501,8 +633,11 @@ export interface RequestsMessageSend {
    * @example false
    */
   encrypted?: boolean;
-  /** @example "+18005550199" */
-  from: string;
+  /**
+   * From is optional. When it is empty, SigmaMsg picks an online phone and moves the message to another phone if that phone fails.
+   * @example "+18005550199"
+   */
+  from?: string;
   /**
    * RequestID is an optional parameter used to track a request from the client's perspective
    * @example "153554b5-ae44-44a0-8f4f-7bbac5657ad4"
@@ -513,8 +648,15 @@ export interface RequestsMessageSend {
    * @example "2025-12-19T16:39:57-08:00"
    */
   send_at?: string;
+  /**
+   * Template is the optional name of a template. When it is set, content is created from the template and variables.
+   * @example "order-shipped"
+   */
+  template?: string;
   /** @example "+18005550100" */
   to: string;
+  /** Variables are the values of the variables of the template e.g. {"name": "Ali", "order_id": "1042"} */
+  variables?: Record<string, string>;
 }
 
 export interface RequestsMessageSendScheduleStore {
@@ -529,11 +671,82 @@ export interface RequestsMessageSendScheduleWindow {
   start_minute: number;
 }
 
+export interface RequestsMessageTemplateStore {
+  /**
+   * Content is the message with variables in double curly braces e.g. {{name}}
+   * @example "Hi {{name}}, your order {{order_id}} has shipped."
+   */
+  content: string;
+  /**
+   * Name is used to send the template e.g. order-shipped. It can contain lowercase letters, digits, dots, dashes and underscores.
+   * @example "order-shipped"
+   */
+  name: string;
+}
+
 export interface RequestsMessageThreadUpdate {
   /** @example true */
   is_archived?: boolean;
   /** @example 0 */
   unread_count?: number;
+}
+
+export interface RequestsOTPSend {
+  /**
+   * Content is optional and must contain {{code}}. It can also contain {{minutes}}.
+   * @example "Your login code is {{code}}. It expires in {{minutes}} minutes."
+   */
+  content?: string;
+  /**
+   * ExpiresIn is the number of seconds the code can be verified, between 30 and 3600. The default is 300.
+   * @example 300
+   */
+  expires_in?: number;
+  /**
+   * From is optional. When it is empty, an online phone is picked automatically.
+   * @example "+18005550199"
+   */
+  from?: string;
+  /**
+   * Length is the number of digits of the code, between 4 and 10. The default is 6.
+   * @example 6
+   */
+  length?: number;
+  /**
+   * MaxAttempts is the number of wrong codes after which the code is blocked, between 1 and 10. The default is 5.
+   * @example 5
+   */
+  max_attempts?: number;
+  /**
+   * Template is the optional name of a template which contains {{code}}
+   * @example "login-code"
+   */
+  template?: string;
+  /**
+   * To is the phone number which receives the code
+   * @example "+18005550100"
+   */
+  to: string;
+  /** Variables are the values of the other variables of the template */
+  variables?: Record<string, string>;
+}
+
+export interface RequestsOTPVerify {
+  /**
+   * Code is the code the user entered
+   * @example "123456"
+   */
+  code: string;
+  /**
+   * ID is the id returned when the code was sent. It is required when to is empty.
+   * @example "32343a19-da5e-4b1b-a767-3298a73703cb"
+   */
+  id?: string;
+  /**
+   * To is the phone number the code was sent to. It is required when id is empty.
+   * @example "+18005550100"
+   */
+  to?: string;
 }
 
 export interface RequestsPhoneAPIKeyStoreRequest {
@@ -562,6 +775,16 @@ export interface RequestsPhoneUpsert {
    * @example false
    */
   archive_new_outgoing_message_threads?: boolean;
+  /**
+   * DailyLimit is the number of SMS messages the SIM plan allows in one day. 0 means no limit.
+   * @example 100
+   */
+  daily_limit?: number;
+  /**
+   * DailyLimitAlertPercent sends an alert when this percentage of the daily limit is used. 0 disables the early alert.
+   * @example 80
+   */
+  daily_limit_alert_percent?: number;
   /**
    * FcmToken is either a Firebase registration token or a public HTTPS adapter callback URL.
    * @example "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzd....."
@@ -595,6 +818,71 @@ export interface RequestsPhoneUpsert {
    * @example false
    */
   unarchive_thread: boolean;
+}
+
+export interface RequestsProjectStore {
+  /**
+   * AllowedIPs are the IP addresses or CIDR ranges which can use the API key. Leave empty to allow every IP address.
+   * @example ["203.0.113.10","10.0.0.0/24"]
+   */
+  allowed_ips?: string[];
+  /**
+   * DailyLimit is the maximum number of messages per day. 0 means no limit.
+   * @example 1000
+   */
+  daily_limit?: number;
+  /** @example "Online store" */
+  name: string;
+  /**
+   * PhoneNumbers are the phones the project can send from. Leave empty to allow every phone on the account.
+   * @example ["+18005550199"]
+   */
+  phone_numbers?: string[];
+  /**
+   * RateLimitPerMinute is the maximum number of messages per minute. 0 means no limit.
+   * @example 60
+   */
+  rate_limit_per_minute?: number;
+  /**
+   * Scope is send (default) or full. A send key can only send messages and OTP codes and read its own messages.
+   * @example "send"
+   */
+  scope?: string;
+}
+
+export interface RequestsProjectUpdate {
+  /**
+   * AllowedIPs are the IP addresses or CIDR ranges which can use the API key. Leave empty to allow every IP address.
+   * @example ["203.0.113.10","10.0.0.0/24"]
+   */
+  allowed_ips?: string[];
+  /**
+   * DailyLimit is the maximum number of messages per day. 0 means no limit.
+   * @example 1000
+   */
+  daily_limit?: number;
+  /**
+   * IsActive disables (false) or enables (true) the API key of the project
+   * @example true
+   */
+  is_active?: boolean;
+  /** @example "Online store" */
+  name: string;
+  /**
+   * PhoneNumbers are the phones the project can send from. Leave empty to allow every phone on the account.
+   * @example ["+18005550199"]
+   */
+  phone_numbers?: string[];
+  /**
+   * RateLimitPerMinute is the maximum number of messages per minute. 0 means no limit.
+   * @example 60
+   */
+  rate_limit_per_minute?: number;
+  /**
+   * Scope is send (default) or full. A send key can only send messages and OTP codes and read its own messages.
+   * @example "send"
+   */
+  scope?: string;
 }
 
 export interface RequestsUserNotificationUpdate {
@@ -636,6 +924,11 @@ export interface RequestsWebhookStore {
   events: string[];
   /** @example ["+18005550100","+18005550100"] */
   phone_numbers: string[];
+  /**
+   * ProjectID is optional. When it is set, the webhook only receives the events of messages sent by this project, from any phone.
+   * @example "32343a19-da5e-4b1b-a767-3298a73703cb"
+   */
+  project_id?: string;
   signing_key: string;
   url: string;
 }
@@ -644,6 +937,11 @@ export interface RequestsWebhookUpdate {
   events: string[];
   /** @example ["+18005550100","+18005550100"] */
   phone_numbers: string[];
+  /**
+   * ProjectID is optional. When it is set, the webhook only receives the events of messages sent by this project, from any phone.
+   * @example "32343a19-da5e-4b1b-a767-3298a73703cb"
+   */
+  project_id?: string;
   signing_key: string;
   url: string;
 }
@@ -681,6 +979,13 @@ export interface ResponsesBulkMessagesResponse {
   status: string;
 }
 
+export interface ResponsesConflict {
+  /** @example "A request with this Idempotency-Key is still being processed. Retry in a few seconds" */
+  message: string;
+  /** @example "error" */
+  status: string;
+}
+
 export interface ResponsesContactResponse {
   data: EntitiesContact;
   /** @example "Request handled successfully" */
@@ -711,6 +1016,19 @@ export interface ResponsesContactsResponse {
   total: number;
 }
 
+export interface ResponsesCurrentProject {
+  phones: ServicesPhoneCandidate[];
+  project: ServicesProjectWithUsage;
+}
+
+export interface ResponsesCurrentProjectResponse {
+  data: ResponsesCurrentProject;
+  /** @example "Request handled successfully" */
+  message: string;
+  /** @example "success" */
+  status: string;
+}
+
 export interface ResponsesDiscordResponse {
   data: EntitiesDiscord;
   /** @example "Request handled successfully" */
@@ -724,6 +1042,15 @@ export interface ResponsesDiscordsResponse {
   /** @example "Request handled successfully" */
   message: string;
   /** @example "success" */
+  status: string;
+}
+
+export interface ResponsesForbidden {
+  /** @example "The API key has the [send] scope. It can send messages and OTP codes and read the status of its own messages" */
+  data: string;
+  /** @example "This API key can only send messages" */
+  message: string;
+  /** @example "error" */
   status: string;
 }
 
@@ -774,6 +1101,22 @@ export interface ResponsesMessageSendSchedulesResponse {
   status: string;
 }
 
+export interface ResponsesMessageTemplateResponse {
+  data: EntitiesMessageTemplateWithVariables;
+  /** @example "Request handled successfully" */
+  message: string;
+  /** @example "success" */
+  status: string;
+}
+
+export interface ResponsesMessageTemplatesResponse {
+  data: EntitiesMessageTemplateWithVariables[];
+  /** @example "Request handled successfully" */
+  message: string;
+  /** @example "success" */
+  status: string;
+}
+
 export interface ResponsesMessageThreadResponse {
   data: EntitiesMessageThread;
   /** @example "Request handled successfully" */
@@ -809,6 +1152,32 @@ export interface ResponsesNotFound {
   /** @example "cannot find message with ID [32343a19-da5e-4b1b-a767-3298a73703ca]" */
   message: string;
   /** @example "error" */
+  status: string;
+}
+
+export interface ResponsesOTPSent {
+  /** @example "2022-06-05T14:31:02.302718+03:00" */
+  expires_at: string;
+  /** @example "32343a19-da5e-4b1b-a767-3298a73703cb" */
+  id: string;
+  message: EntitiesMessage;
+  /** @example "+18005550100" */
+  to: string;
+}
+
+export interface ResponsesOTPSentResponse {
+  data: ResponsesOTPSent;
+  /** @example "Request handled successfully" */
+  message: string;
+  /** @example "success" */
+  status: string;
+}
+
+export interface ResponsesOTPVerifyResponse {
+  data: ServicesOTPVerifyResult;
+  /** @example "Request handled successfully" */
+  message: string;
+  /** @example "success" */
   status: string;
 }
 
@@ -857,6 +1226,51 @@ export interface ResponsesPhonesResponse {
   message: string;
   /** @example "success" */
   status: string;
+}
+
+export interface ResponsesProjectResponse {
+  data: ServicesProjectWithUsage;
+  /** @example "Request handled successfully" */
+  message: string;
+  /** @example "success" */
+  status: string;
+}
+
+export interface ResponsesProjectWithAPIKeyResponse {
+  data: EntitiesProjectWithAPIKey;
+  /** @example "Request handled successfully" */
+  message: string;
+  /** @example "success" */
+  status: string;
+}
+
+export interface ResponsesProjectsResponse {
+  data: ServicesProjectWithUsage[];
+  /** @example "Request handled successfully" */
+  message: string;
+  /** @example "success" */
+  status: string;
+}
+
+export interface ResponsesReportResponse {
+  data: ServicesReport;
+  /** @example "Request handled successfully" */
+  message: string;
+  /** @example "success" */
+  status: string;
+}
+
+export interface ResponsesTooManyRequests {
+  data: ResponsesTooManyRequestsData;
+  /** @example "the project can send 60 messages per minute and 60 have been sent in the last minute" */
+  message: string;
+  /** @example "error" */
+  status: string;
+}
+
+export interface ResponsesTooManyRequestsData {
+  /** @example 60 */
+  retry_after: number;
 }
 
 export interface ResponsesUnauthorized {
@@ -938,4 +1352,183 @@ export interface ResponsesWebhooksResponse {
   message: string;
   /** @example "success" */
   status: string;
+}
+
+export interface ServicesOTPVerifyResult {
+  /** @example 4 */
+  attempts_left: number;
+  /** @example "2022-06-05T14:31:02.302718+03:00" */
+  expires_at: string;
+  /** @example "32343a19-da5e-4b1b-a767-3298a73703cb" */
+  id: string;
+  /** @example "The code is correct" */
+  message: string;
+  /** @example "verified" */
+  status: EntitiesOTPStatus;
+  /** @example true */
+  verified: boolean;
+}
+
+export interface ServicesPhoneCandidate {
+  /** @example 100 */
+  daily_limit: number;
+  /** @example 1 */
+  in_flight: number;
+  /** @example "2022-06-05T14:26:02.302718+03:00" */
+  last_heartbeat: string;
+  /** @example true */
+  online: boolean;
+  /** @example "+18005550199" */
+  phone_number: string;
+  /** @example 12 */
+  sent_today: number;
+}
+
+export interface ServicesProjectWithUsage {
+  /**
+   * AllowedIPs is a list of IP addresses or CIDR ranges which can use the API key. An empty list allows every IP address.
+   * @example ["203.0.113.10","10.0.0.0/24"]
+   */
+  allowed_ips: string[];
+  /** @example "2022-06-05T14:26:02.302718+03:00" */
+  created_at: string;
+  /**
+   * DailyLimit is the maximum number of messages the project can queue in one day. 0 means no limit.
+   * @example 1000
+   */
+  daily_limit: number;
+  /** @example "32343a19-da5e-4b1b-a767-3298a73703cb" */
+  id: string;
+  /**
+   * IsActive is false when the API key has been disabled
+   * @example true
+   */
+  is_active: boolean;
+  /**
+   * KeyPrefix is the start of the API key, used to recognise the key without exposing it
+   * @example "sk_AbCdEf12"
+   */
+  key_prefix: string;
+  /** @example "2022-06-05T14:26:02.302718+03:00" */
+  last_used_at?: string;
+  /** @example "203.0.113.10" */
+  last_used_ip?: string;
+  /** @example 25 */
+  messages_today: number;
+  /** @example "Online store" */
+  name: string;
+  /**
+   * PhoneNumbers is the pool of phones the project sends from. An empty list allows every phone on the account.
+   * @example ["+18005550199","+18005550100"]
+   */
+  phone_numbers: string[];
+  /**
+   * RateLimitPerMinute is the maximum number of messages the project can queue in one minute. 0 means no limit.
+   * @example 60
+   */
+  rate_limit_per_minute: number;
+  /**
+   * Scope determines which endpoints the API key can call: send or full
+   * @example "send"
+   */
+  scope: EntitiesProjectScope;
+  /** @example "2022-06-05T14:26:10.303278+03:00" */
+  updated_at: string;
+  /** @example "WB7DRDWrJZRGbYrv2CKGkqbzvqdC" */
+  user_id: string;
+}
+
+export interface ServicesReport {
+  days: ServicesReportDay[];
+  /** @example "2024-01-01T00:00:00Z" */
+  from: string;
+  phones: ServicesReportPhone[];
+  projects: ServicesReportProject[];
+  summary: ServicesReportCounts;
+  /** @example "Asia/Dubai" */
+  timezone: string;
+  /** @example "2024-01-31T00:00:00Z" */
+  to: string;
+}
+
+export interface ServicesReportCounts {
+  /** @example 90 */
+  delivered: number;
+  /** @example 2 */
+  expired: number;
+  /** @example 5 */
+  failed: number;
+  /** @example 3 */
+  queued: number;
+  /** @example 14 */
+  received: number;
+  /** @example 20 */
+  sent: number;
+  /** @example 120 */
+  total: number;
+}
+
+export interface ServicesReportDay {
+  /** @example "2024-01-31" */
+  date: string;
+  /** @example 90 */
+  delivered: number;
+  /** @example 2 */
+  expired: number;
+  /** @example 5 */
+  failed: number;
+  /** @example 3 */
+  queued: number;
+  /** @example 14 */
+  received: number;
+  /** @example 20 */
+  sent: number;
+  /** @example 120 */
+  total: number;
+}
+
+export interface ServicesReportPhone {
+  /** @example 100 */
+  daily_limit: number;
+  /** @example 90 */
+  delivered: number;
+  /** @example 2 */
+  expired: number;
+  /** @example 5 */
+  failed: number;
+  /** @example true */
+  online: boolean;
+  /** @example "+18005550199" */
+  phone_number: string;
+  /** @example 3 */
+  queued: number;
+  /** @example 14 */
+  received: number;
+  /** @example 20 */
+  sent: number;
+  /** @example 12 */
+  sent_today: number;
+  /** @example 120 */
+  total: number;
+}
+
+export interface ServicesReportProject {
+  /** @example 90 */
+  delivered: number;
+  /** @example 2 */
+  expired: number;
+  /** @example 5 */
+  failed: number;
+  /** @example "Online store" */
+  name: string;
+  /** @example "32343a19-da5e-4b1b-a767-3298a73703cb" */
+  project_id: string;
+  /** @example 3 */
+  queued: number;
+  /** @example 14 */
+  received: number;
+  /** @example 20 */
+  sent: number;
+  /** @example 120 */
+  total: number;
 }

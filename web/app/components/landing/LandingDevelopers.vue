@@ -358,13 +358,13 @@ onBeforeUnmount(() => {
       </div>
 
       <div v-reveal class="hs-dev-links">
-        <NuxtLink to="/developers#api" class="hs-btn hs-btn-primary">
-          <LandingIcon :path="mdiApi" /> Explore the REST API
+        <NuxtLink to="/docs" class="hs-btn hs-btn-primary">
+          <LandingIcon :path="mdiApi" /> Read the API docs
         </NuxtLink>
-        <NuxtLink to="/developers#webhooks" class="hs-chip">
+        <NuxtLink to="/docs#webhooks" class="hs-chip">
           <LandingIcon :path="mdiWebhook" /> Webhook events
         </NuxtLink>
-        <NuxtLink :to="{ name: 'settings' }" class="hs-link">
+        <NuxtLink :to="{ name: 'projects' }" class="hs-link">
           Get your API key <LandingIcon :path="mdiArrowRight" />
         </NuxtLink>
       </div>

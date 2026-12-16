@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sigmamsg"
+version = "1.0.0"
+description = "Send SMS, OTP codes and templates through your SigmaMsg phones"
+readme = "README.md"
+license = { text = "AGPL-3.0" }
+requires-python = ">=3.8"
+dependencies = []
+keywords = ["sms", "otp", "sms-gateway", "sigmamsg"]
+
+[tool.setuptools]
+py-modules = ["sigmamsg"]
