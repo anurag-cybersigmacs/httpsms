@@ -49,22 +49,9 @@ useHead({
     <LandingHero />
     <LandingFacts />
     <LandingHowItWorks />
-    <LandingFeaturesIntro />
-    <LandingBulk />
-    <LandingApi />
-    <LandingWebhooks />
-    <LandingScheduling />
-    <LandingRateControl />
-    <LandingDevices />
-    <LandingMonitoring />
-    <LandingOpenSource />
-    <LandingPrivacy />
-    <LandingArchitecture />
-    <LandingDevelopers />
-    <LandingIntegrations />
+    <LandingExplore />
     <LandingPricing v-if="appStore.billingEnabled" />
     <LandingTestimonials />
-    <LandingFaq />
     <LandingFinalCta />
   </div>
 </template>
@@ -72,10 +59,5 @@ useHead({
 <style scoped>
 .hs-home {
   overflow-x: clip;
-}
-
-/* Section A follows straight on from the features introduction. */
-.hs-home .hs-features-intro + .hs-section {
-  padding-top: clamp(40px, 5vw, 72px);
 }
 </style>

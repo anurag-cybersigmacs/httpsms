@@ -198,7 +198,7 @@ onBeforeUnmount(() => {
 
 <template>
   <section
-    id="developers"
+    id="code-examples"
     class="hs-section hs-dev"
     aria-labelledby="dev-title"
   >

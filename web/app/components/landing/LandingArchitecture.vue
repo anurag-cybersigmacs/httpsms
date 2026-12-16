@@ -30,7 +30,7 @@ interface ArchNode {
   caption: string
   detail: string
   facts: string[]
-  link?: { label: string; hash: string }
+  link?: { label: string; to: string }
 }
 
 const nodes: Record<NodeId, ArchNode> = {
@@ -42,7 +42,7 @@ const nodes: Record<NodeId, ArchNode> = {
     detail:
       'The companion app turns the phone into the gateway. Your SIM sends and receives the actual SMS, so recipients see your number.',
     facts: ['Android 9 or newer', 'SIM 1 or SIM 2', 'Heartbeat every 15 min'],
-    link: { label: 'How it works', hash: '#how-it-works' },
+    link: { label: 'How it works', to: '/#how-it-works' },
   },
   api: {
     id: 'api',
@@ -52,7 +52,7 @@ const nodes: Record<NodeId, ArchNode> = {
     detail:
       'The phone authenticates with your API key or a dedicated phone API key over HTTPS. A push notification wakes it when a message is waiting.',
     facts: ['x-api-key header', 'Per-phone pk_ keys', 'Optional AES-256'],
-    link: { label: 'Privacy & encryption', hash: '#privacy' },
+    link: { label: 'Privacy & encryption', to: '/platform#privacy' },
   },
   platform: {
     id: 'platform',
@@ -66,7 +66,7 @@ const nodes: Record<NodeId, ArchNode> = {
       'Retries and expiry',
       'Open source, self-hostable',
     ],
-    link: { label: 'Open source', hash: '#open-source' },
+    link: { label: 'Open source', to: '/platform#open-source' },
   },
   rest: {
     id: 'rest',
@@ -76,7 +76,7 @@ const nodes: Record<NodeId, ArchNode> = {
     detail:
       'JSON endpoints for messages, threads, webhooks, phones and heartbeats, with official JavaScript and Go SDKs.',
     facts: ['POST /v1/messages/send', 'Message status', 'MMS attachments'],
-    link: { label: 'REST API', hash: '#api' },
+    link: { label: 'REST API', to: '/developers#api' },
   },
   webhooks: {
     id: 'webhooks',
@@ -90,7 +90,7 @@ const nodes: Record<NodeId, ArchNode> = {
       'X-Event-Type header',
       'Retry and email alerts',
     ],
-    link: { label: 'Webhooks', hash: '#webhooks' },
+    link: { label: 'Webhooks', to: '/developers#webhooks' },
   },
   bulk: {
     id: 'bulk',
@@ -100,7 +100,7 @@ const nodes: Record<NodeId, ArchNode> = {
     detail:
       'Upload a spreadsheet of up to 1,000 messages and follow the progress of each upload from the dashboard.',
     facts: ['Up to 1,000 rows', 'Per-row content', 'Progress tracking'],
-    link: { label: 'Bulk SMS', hash: '#bulk-sms' },
+    link: { label: 'Bulk SMS', to: '/features#bulk-sms' },
   },
   scheduling: {
     id: 'scheduling',
@@ -110,7 +110,7 @@ const nodes: Record<NodeId, ArchNode> = {
     detail:
       'Schedule messages up to 20 days ahead and keep each phone inside its own sending windows and rate.',
     facts: ['Up to 20 days ahead', 'Send schedules', '0–30 messages/min'],
-    link: { label: 'Scheduling', hash: '#scheduling' },
+    link: { label: 'Scheduling', to: '/features#scheduling' },
   },
   automation: {
     id: 'automation',
@@ -120,7 +120,7 @@ const nodes: Record<NodeId, ArchNode> = {
     detail:
       'Connect no-code tools through Zapier and the HTTP API, or forward incoming messages to a Discord channel.',
     facts: ['Zapier webhooks', 'Google Sheets', 'Discord webhook URLs'],
-    link: { label: 'Integrations', hash: '#integrations' },
+    link: { label: 'Integrations', to: '/solutions#integrations' },
   },
   recipients: {
     id: 'recipients',
@@ -424,7 +424,7 @@ onBeforeUnmount(() => {
               </ul>
               <NuxtLink
                 v-if="activeNode.link"
-                :to="{ path: '/', hash: activeNode.link.hash }"
+                :to="activeNode.link.to"
                 class="hs-link"
               >
                 {{ activeNode.link.label }}

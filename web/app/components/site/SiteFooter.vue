@@ -16,7 +16,6 @@ const year = new Date().getFullYear()
 
 interface FooterLink {
   label: string
-  hash?: string
   to?: string
   href?: string
   pricing?: boolean
@@ -27,10 +26,11 @@ const columns = computed<{ title: string; links: FooterLink[] }[]>(() => [
   {
     title: 'Product',
     links: [
-      { label: 'Platform', hash: '#platform' },
-      { label: 'Features', hash: '#features' },
-      { label: 'Bulk Messaging', hash: '#bulk-sms' },
-      { label: 'Integrations', hash: '#integrations' },
+      { label: 'Platform', to: '/platform' },
+      { label: 'Features', to: '/features' },
+      { label: 'Solutions', to: '/solutions' },
+      { label: 'Bulk Messaging', to: '/features#bulk-sms' },
+      { label: 'Integrations', to: '/solutions#integrations' },
       ...(appStore.billingEnabled
         ? [
             { label: 'Pricing', pricing: true },
@@ -45,6 +45,7 @@ const columns = computed<{ title: string; links: FooterLink[] }[]>(() => [
   {
     title: 'Developers',
     links: [
+      { label: 'Developer Hub', to: '/developers' },
       { label: 'Documentation', href: appStore.appData.documentationUrl },
       { label: 'API Reference', href: 'https://api.httpsms.com/index.html' },
       {
@@ -59,6 +60,7 @@ const columns = computed<{ title: string; links: FooterLink[] }[]>(() => [
     title: 'Resources',
     links: [
       { label: 'Blog', to: '/blog' },
+      { label: 'FAQ', to: '/faq' },
       { label: 'Community', href: 'https://discord.gg/kGk8HVqeEZ' },
       {
         label: 'Site Status',
@@ -148,10 +150,7 @@ function isExternal(href: string) {
             <h2>{{ column.title }}</h2>
             <ul>
               <li v-for="link in column.links" :key="link.label">
-                <NuxtLink v-if="link.hash" :to="{ path: '/', hash: link.hash }">
-                  {{ link.label }}
-                </NuxtLink>
-                <NuxtLink v-else-if="link.to" :to="link.to">
+                <NuxtLink v-if="link.to" :to="link.to">
                   {{ link.label }}
                 </NuxtLink>
                 <button

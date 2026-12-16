@@ -32,6 +32,8 @@ import {
   mdiLightbulbOnOutline,
   mdiDownload,
   mdiOpenInNew,
+  mdiViewGridPlusOutline,
+  mdiApps,
 } from '@mdi/js'
 
 const props = defineProps<{
@@ -50,7 +52,6 @@ interface NavItem {
   label: string
   text: string
   icon: string
-  hash?: string
   to?: string
   href?: string
   download?: boolean
@@ -69,22 +70,34 @@ const groups = computed<NavGroup[]>(() => [
     label: 'Platform',
     items: [
       {
-        label: 'Overview',
-        text: 'Your Android phone as an SMS gateway',
+        label: 'Platform overview',
+        text: 'How httpSMS works under the hood',
         icon: mdiCellphoneLink,
-        hash: '#platform',
+        to: '/platform',
       },
       {
         label: 'How it works',
         text: 'Three steps to your first message',
         icon: mdiStairs,
-        hash: '#how-it-works',
+        to: '/#how-it-works',
       },
       {
         label: 'Architecture',
         text: 'Follow a message through the system',
         icon: mdiSitemapOutline,
-        hash: '#architecture',
+        to: '/platform#architecture',
+      },
+      {
+        label: 'Privacy & encryption',
+        text: 'What is protected, and where',
+        icon: mdiShieldLockOutline,
+        to: '/platform#privacy',
+      },
+      {
+        label: 'Open source',
+        text: 'AGPL-3.0 on GitHub',
+        icon: mdiSourceBranch,
+        to: '/platform#open-source',
       },
     ],
   },
@@ -94,58 +107,58 @@ const groups = computed<NavGroup[]>(() => [
     wide: true,
     items: [
       {
+        label: 'All features',
+        text: 'The complete messaging toolkit',
+        icon: mdiViewGridPlusOutline,
+        to: '/features',
+      },
+      {
         label: 'Bulk SMS',
         text: 'CSV and Excel campaigns',
         icon: mdiFileTableOutline,
-        hash: '#bulk-sms',
-      },
-      {
-        label: 'REST API',
-        text: 'Send, receive and manage',
-        icon: mdiApi,
-        hash: '#api',
-      },
-      {
-        label: 'Webhooks',
-        text: 'Real-time events',
-        icon: mdiWebhook,
-        hash: '#webhooks',
+        to: '/features#bulk-sms',
       },
       {
         label: 'Scheduling',
         text: 'Send at the right time',
         icon: mdiCalendarClockOutline,
-        hash: '#scheduling',
+        to: '/features#scheduling',
       },
       {
         label: 'Sending control',
         text: 'Rates, retries and expiry',
         icon: mdiSpeedometer,
-        hash: '#rate-control',
+        to: '/features#rate-control',
       },
       {
         label: 'Multiple devices',
         text: 'Phone API keys',
         icon: mdiCellphoneKey,
-        hash: '#devices',
+        to: '/features#devices',
       },
       {
         label: 'Monitoring',
         text: 'Heartbeats and alerts',
         icon: mdiHeartPulse,
-        hash: '#monitoring',
+        to: '/features#monitoring',
       },
       {
-        label: 'Open source',
-        text: 'AGPL-3.0 on GitHub',
-        icon: mdiSourceBranch,
-        hash: '#open-source',
+        label: 'REST API',
+        text: 'Send, receive and manage',
+        icon: mdiApi,
+        to: '/developers#api',
+      },
+      {
+        label: 'Webhooks',
+        text: 'Real-time events',
+        icon: mdiWebhook,
+        to: '/developers#webhooks',
       },
       {
         label: 'Encryption',
         text: 'Optional end-to-end AES-256',
         icon: mdiShieldLockOutline,
-        hash: '#privacy',
+        to: '/platform#privacy',
       },
     ],
   },
@@ -154,34 +167,40 @@ const groups = computed<NavGroup[]>(() => [
     label: 'Solutions',
     items: [
       {
+        label: 'All solutions',
+        text: 'Common ways to use httpSMS',
+        icon: mdiLightbulbOnOutline,
+        to: '/solutions',
+      },
+      {
         label: 'Alerts & notifications',
         text: 'Transactional SMS from your own code',
         icon: mdiBellRingOutline,
-        hash: '#api',
+        to: '/solutions#alerts',
       },
       {
         label: 'Campaigns',
         text: 'Personalised messages from a spreadsheet',
         icon: mdiBullhornOutline,
-        hash: '#bulk-sms',
+        to: '/solutions#campaigns',
       },
       {
         label: 'Two-way conversations',
         text: 'Receive replies and react in real time',
         icon: mdiMessageReplyTextOutline,
-        hash: '#webhooks',
+        to: '/solutions#conversations',
       },
       {
         label: 'No-code automation',
         text: 'Zapier and Google Sheets workflows',
         icon: mdiRobotOutline,
-        hash: '#integrations',
+        to: '/solutions#integrations',
       },
       {
         label: 'Self-hosted messaging',
         text: 'Run the whole stack on your servers',
         icon: mdiServerSecurity,
-        hash: '#open-source',
+        to: '/solutions#self-hosted',
       },
     ],
   },
@@ -189,6 +208,18 @@ const groups = computed<NavGroup[]>(() => [
     id: 'developers',
     label: 'Developers',
     items: [
+      {
+        label: 'Developer hub',
+        text: 'SDKs, REST API and webhooks',
+        icon: mdiApps,
+        to: '/developers',
+      },
+      {
+        label: 'Code examples',
+        text: 'JavaScript, Go and cURL',
+        icon: mdiCodeBraces,
+        to: '/developers#code-examples',
+      },
       {
         label: 'Documentation',
         text: 'Guides for every feature',
@@ -200,12 +231,6 @@ const groups = computed<NavGroup[]>(() => [
         text: 'Every endpoint and parameter',
         icon: mdiApi,
         href: 'https://api.httpsms.com/index.html',
-      },
-      {
-        label: 'Code examples',
-        text: 'JavaScript, Go and cURL',
-        icon: mdiCodeBraces,
-        hash: '#developers',
       },
       {
         label: 'Webhooks guide',
@@ -241,7 +266,7 @@ const groups = computed<NavGroup[]>(() => [
         label: 'FAQ',
         text: 'Answers to common questions',
         icon: mdiHelpCircleOutline,
-        hash: '#faq',
+        to: '/faq',
       },
       {
         label: 'Community',
@@ -272,32 +297,30 @@ const groups = computed<NavGroup[]>(() => [
   },
 ])
 
-// Which nav group a homepage section belongs to, for the active state.
-const sectionGroup: Record<string, string> = {
-  platform: 'platform',
+// The nav group each website page belongs to, for the active state.
+const pageGroup: Record<string, string> = {
+  '/platform': 'platform',
+  '/features': 'features',
+  '/solutions': 'solutions',
+  '/developers': 'developers',
+  '/faq': 'resources',
+}
+
+// On the homepage, sections that map to a group while they are on screen.
+const homeSectionGroup: Record<string, string> = {
   'how-it-works': 'platform',
-  architecture: 'platform',
-  features: 'features',
-  'bulk-sms': 'features',
-  api: 'features',
-  webhooks: 'features',
-  scheduling: 'features',
-  'rate-control': 'features',
-  devices: 'features',
-  monitoring: 'features',
-  'open-source': 'features',
-  privacy: 'features',
-  integrations: 'solutions',
-  developers: 'developers',
-  faq: 'resources',
   pricing: 'pricing',
 }
 
 const isHome = computed(() => route.name === 'index')
+// Static hosting serves pages as folders, so paths can end with a slash.
+const currentPath = computed(() => route.path.replace(/\/+$/, '') || '/')
 const activeGroup = computed(() => {
-  if (String(route.name ?? '').startsWith('blog')) return 'resources'
+  if (currentPath.value.startsWith('/blog')) return 'resources'
+  const group = pageGroup[currentPath.value]
+  if (group) return group
   if (!isHome.value || !props.activeSection) return null
-  return sectionGroup[props.activeSection] ?? null
+  return homeSectionGroup[props.activeSection] ?? null
 })
 
 const loggedOut = computed(
@@ -388,16 +411,17 @@ function closeAll() {
   mobileOpen.value = false
 }
 
-// Clicking the hash you are already on does not trigger a navigation, so
-// scroll there directly.
-function onHashClick(hash: string) {
+// Clicking a link to the section you are already on does not trigger a
+// navigation, so scroll there directly.
+function onInternalClick(to: string) {
   closeAll()
-  if (isHome.value && route.hash === hash) {
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
-    document
-      .querySelector(hash)
-      ?.scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth' })
-  }
+  const [path, hash] = to.split('#')
+  if (!hash || (path || '/') !== currentPath.value) return
+  if (route.hash !== `#${hash}`) return
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
+  document
+    .getElementById(hash)
+    ?.scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth' })
 }
 
 function onPricing() {
@@ -486,24 +510,10 @@ onBeforeUnmount(() => {
                 <ul>
                   <li v-for="item in group.items" :key="item.label">
                     <NuxtLink
-                      v-if="item.hash"
-                      :to="{ path: '/', hash: item.hash }"
-                      class="hs-nav-item"
-                      @click="onHashClick(item.hash)"
-                    >
-                      <span class="hs-nav-item-icon"
-                        ><LandingIcon :path="item.icon"
-                      /></span>
-                      <span>
-                        <strong>{{ item.label }}</strong>
-                        <small>{{ item.text }}</small>
-                      </span>
-                    </NuxtLink>
-                    <NuxtLink
-                      v-else-if="item.to"
+                      v-if="item.to"
                       :to="item.to"
                       class="hs-nav-item"
-                      @click="closeAll"
+                      @click="onInternalClick(item.to)"
                     >
                       <span class="hs-nav-item-icon"
                         ><LandingIcon :path="item.icon"
@@ -626,13 +636,10 @@ onBeforeUnmount(() => {
             >
               <li v-for="item in group.items" :key="item.label">
                 <NuxtLink
-                  v-if="item.hash"
-                  :to="{ path: '/', hash: item.hash }"
-                  @click="onHashClick(item.hash)"
+                  v-if="item.to"
+                  :to="item.to"
+                  @click="onInternalClick(item.to)"
                 >
-                  <LandingIcon :path="item.icon" />{{ item.label }}
-                </NuxtLink>
-                <NuxtLink v-else-if="item.to" :to="item.to" @click="closeAll">
                   <LandingIcon :path="item.icon" />{{ item.label }}
                 </NuxtLink>
                 <a

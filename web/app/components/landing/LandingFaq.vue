@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import { mdiPlus, mdiEmailOutline, mdiForumOutline } from '@mdi/js'
 
+withDefaults(defineProps<{ headingTag?: 'h1' | 'h2' }>(), {
+  headingTag: 'h2',
+})
+
 const appStore = useAppStore()
 const docsUrl = computed(() => appStore.appData.documentationUrl)
 
@@ -136,7 +140,11 @@ function toggle(id: string) {
   <section id="faq" class="hs-section hs-faq" aria-labelledby="faq-title">
     <div class="hs-container hs-faq-layout">
       <div class="hs-faq-aside">
-        <LandingSectionHeading eyebrow="FAQ" heading-id="faq-title">
+        <LandingSectionHeading
+          eyebrow="FAQ"
+          heading-id="faq-title"
+          :tag="headingTag"
+        >
           Frequently asked questions
         </LandingSectionHeading>
         <p v-reveal="60" class="hs-faq-help">

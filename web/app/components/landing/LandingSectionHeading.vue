@@ -5,7 +5,7 @@ withDefaults(
     lead?: string
     align?: 'left' | 'center'
     tone?: 'cyan' | 'violet'
-    tag?: 'h2' | 'h3'
+    tag?: 'h1' | 'h2' | 'h3'
     headingId?: string
   }>(),
   {
@@ -31,7 +31,7 @@ withDefaults(
     <component
       :is="tag"
       :id="headingId"
-      :class="tag === 'h2' ? 'hs-h2' : 'hs-h3'"
+      :class="tag === 'h3' ? 'hs-h3' : 'hs-h2'"
     >
       <slot />
     </component>
