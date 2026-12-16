@@ -280,6 +280,14 @@ func (validator MessageHandlerValidator) ValidateMessageIndex(_ context.Context,
 	return v.ValidateStruct()
 }
 
+// searchTokenRules requires a captcha token only when Cloudflare Turnstile is configured.
+func (validator MessageHandlerValidator) searchTokenRules() []string {
+	if validator.tokenValidator.Enabled() {
+		return []string{"required"}
+	}
+	return []string{}
+}
+
 // ValidateMessageSearch validates the requests.MessageSearch request
 func (validator MessageHandlerValidator) ValidateMessageSearch(ctx context.Context, request requests.MessageSearch) url.Values {
 	v := govalidator.New(govalidator.Options{
@@ -328,9 +336,7 @@ func (validator MessageHandlerValidator) ValidateMessageSearch(ctx context.Conte
 			"query": []string{
 				"max:50",
 			},
-			"token": []string{
-				"required",
-			},
+			"token": validator.searchTokenRules(),
 		},
 	})
 

@@ -176,9 +176,14 @@ export default defineNuxtConfig({
               },
             ]
           : []),
-        {
-          src: 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit',
-        },
+        // Captcha for message search, only when a Turnstile site key is configured.
+        ...(process.env.CLOUDFLARE_TURNSTILE_SITE_KEY
+          ? [
+              {
+                src: 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit',
+              },
+            ]
+          : []),
       ],
       meta: [
         { charset: 'utf-8' },

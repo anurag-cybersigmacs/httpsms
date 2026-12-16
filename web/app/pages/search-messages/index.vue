@@ -167,7 +167,11 @@ async function fetchMessages(reset = false) {
   }
 
   try {
-    const token = await getCaptcha()
+    // Without a Turnstile site key (self-hosted default) the API needs no captcha.
+    const token = (config.public as Record<string, string>)
+      .cloudflareTurnstileSiteKey
+      ? await getCaptcha()
+      : ''
     const sort = sortBy.value[0]
     const results = await messagesStore.searchMessages({
       token,

@@ -612,6 +612,9 @@ func (container *Container) MessageHandlerValidator() (validator *validators.Mes
 // TurnstileTokenValidator creates a new instance of validators.TurnstileTokenValidator
 func (container *Container) TurnstileTokenValidator() (validator *validators.TurnstileTokenValidator) {
 	container.logger.Debug(fmt.Sprintf("creating %T", validator))
+	if os.Getenv("CLOUDFLARE_TURNSTILE_SECRET_KEY") == "" {
+		container.logger.Info("CLOUDFLARE_TURNSTILE_SECRET_KEY is not set: message search will not require a captcha")
+	}
 	return validators.NewTurnstileTokenValidator(
 		container.Logger(),
 		container.Tracer(),
@@ -1915,7 +1918,33 @@ func (container *Container) UserRistrettoCache() *ristretto.Cache[string, entiti
 
 // InitializeTraceProvider initializes the open telemetry trace provider
 func (container *Container) InitializeTraceProvider() func() {
+	if strings.TrimSpace(os.Getenv("AXIOM_TOKEN")) == "" {
+		return container.initializeLocalTraceProvider(container.version, container.projectID)
+	}
 	return container.initializeAxiomTraceProvider(container.version, container.projectID)
+}
+
+// initializeLocalTraceProvider keeps trace IDs for log correlation but exports nothing,
+// so self-hosted deployments without an AXIOM_TOKEN send no telemetry to a third party.
+func (container *Container) initializeLocalTraceProvider(version string, namespace string) func() {
+	container.logger.Info("AXIOM_TOKEN is not set: traces and metrics will not be exported")
+
+	tp := trace.NewTracerProvider(
+		trace.WithSampler(trace.AlwaysSample()),
+		trace.WithResource(container.OtelResources(version, namespace)),
+	)
+	otel.SetTracerProvider(tp)
+
+	otel.SetTextMapPropagator(propagation.NewCompositeTextMapPropagator(
+		propagation.TraceContext{},
+		propagation.Baggage{},
+	))
+
+	return func() {
+		if err := tp.Shutdown(context.Background()); err != nil {
+			container.logger.Error(stacktrace.Propagatef(err, "cannot shutdown local trace provider"))
+		}
+	}
 }
 
 func (container *Container) initializeGoogleTraceProvider(version string, namespace string) func() {

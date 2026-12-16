@@ -43,9 +43,19 @@ func NewTurnstileTokenValidator(logger telemetry.Logger, tracer telemetry.Tracer
 	}
 }
 
+// Enabled reports whether captcha validation is configured.
+// Without CLOUDFLARE_TURNSTILE_SECRET_KEY (self-hosted default) no captcha is required.
+func (v *TurnstileTokenValidator) Enabled() bool {
+	return v.secretKey != ""
+}
+
 // ValidateToken validates the cloudflare turnstile token
 // https://developers.cloudflare.com/turnstile/get-started/server-side-validation/
 func (v *TurnstileTokenValidator) ValidateToken(ctx context.Context, ipAddress, token string) bool {
+	if !v.Enabled() {
+		return true
+	}
+
 	ctx, span, ctxLogger := v.tracer.StartWithLogger(ctx, v.logger)
 	defer span.End()
 

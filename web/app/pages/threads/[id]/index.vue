@@ -328,8 +328,26 @@ async function sendMessage(event: KeyboardEvent | Event) {
   submitting.value = false
 }
 
+// Without Pusher (self-hosted default) the layout refreshes the thread list every
+// 10 seconds; reload this conversation only when its latest message or status changes.
+// updated_at is left out on purpose: marking the thread as read changes it, which would
+// otherwise trigger a reload every 10 seconds.
+function threadChangeKey(): string {
+  const thread = currentThread.value
+  if (!thread) return ''
+  return `${thread.id}|${thread.last_message_id}|${thread.status}`
+}
+
+watch(threadChangeKey, (key, previousKey) => {
+  if (config.public.pusherKey || !key || !previousKey) return
+  if (key.split('|')[0] !== previousKey.split('|')[0]) return
+  void handleInboundMessage()
+})
+
 onMounted(async () => {
   await loadData()
+
+  if (!config.public.pusherKey) return
 
   const pusher = new Pusher(config.public.pusherKey as string, {
     cluster: config.public.pusherCluster as string,

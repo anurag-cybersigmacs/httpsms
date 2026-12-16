@@ -15,17 +15,20 @@ const appStore = useAppStore()
 let poller: ReturnType<typeof setInterval> | null = null
 let canPoll = false
 
+// With Pusher configured, refresh only when it reports a change. Without it
+// (self-hosted default), refresh quietly every 10 seconds instead.
+const realtimeEnabled = Boolean(config.public.pusherKey)
+
 const hasDrawer = computed(() => {
   return ['threads', 'threads-id'].includes((route.name as string) ?? '')
 })
 
 onMounted(() => {
   setTimeout(() => {
-    const pusher = new Pusher(config.public.pusherKey as string, {
-      cluster: config.public.pusherCluster as string,
-    })
-
-    if (authStore.authUser) {
+    if (realtimeEnabled && authStore.authUser) {
+      const pusher = new Pusher(config.public.pusherKey as string, {
+        cluster: config.public.pusherCluster as string,
+      })
       const channel = pusher.subscribe(authStore.authUser.id)
       channel.bind('phone.updated', () => {
         canPoll = true
@@ -42,9 +45,10 @@ onBeforeUnmount(() => {
 
 function startPoller() {
   poller = setInterval(async () => {
-    if (!canPoll || authStore.authUser == null) return
+    if (authStore.authUser == null) return
+    if (realtimeEnabled && !canPoll) return
 
-    appStore.setPolling(true)
+    if (realtimeEnabled) appStore.setPolling(true)
 
     if (authStore.authUser && phonesStore.owner) {
       const auth = getAuth()
