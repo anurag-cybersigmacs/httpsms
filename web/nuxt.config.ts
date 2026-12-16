@@ -15,12 +15,21 @@ export default defineNuxtConfig({
   googleFonts: {
     families: {
       Roboto: [100, 300, 400, 500, 700, 900],
+      // Public website typography (see app/assets/styles/site.scss).
+      'Space Grotesk': [400, 500, 600, 700],
+      Inter: [400, 500, 600, 700],
+      'JetBrains Mono': [400, 500],
     },
     display: 'swap',
     download: true,
   },
 
-  css: ['vuetify/styles', 'v-phone-input/styles'],
+  css: [
+    'vuetify/styles',
+    'v-phone-input/styles',
+    // Scoped under .hs-site, so it only affects the public website layout.
+    '~/assets/styles/site.scss',
+  ],
 
   site: {
     url: process.env.APP_URL || 'https://httpsms.com',
