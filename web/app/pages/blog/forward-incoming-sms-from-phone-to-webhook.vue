@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const config = useRuntimeConfig()
 const { mdAndUp } = useVDisplay()
 
 definePageMeta({ layout: 'website' })
@@ -64,9 +65,7 @@ useSeoMeta({
           Step 2: Install the httpSMS android app
         </h3>
         <p>
-          <a
-            class="text-decoration-none"
-            href="https://github.com/NdoleStudio/httpsms/releases/latest/download/HttpSms.apk"
+          <a class="text-decoration-none" :href="config.public.appDownloadUrl"
             >⬇️ Download and install</a
           >
           the httpSMS android app on your phone and sign in using your API KEY

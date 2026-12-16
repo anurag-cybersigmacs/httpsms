@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { mdiLanguageGo, mdiLanguageJavascript } from '@mdi/js'
 import { ref } from 'vue'
+const config = useRuntimeConfig()
 
 const { mdAndUp } = useVDisplay()
 
@@ -61,9 +62,7 @@ useSeoMeta({
 
         <h3 class="text-headline-large mt-8 mb-2">Setup your encryption key</h3>
         <p>
-          <a
-            class="text-decoration-none"
-            href="https://github.com/NdoleStudio/httpsms/releases/latest/download/HttpSms.apk"
+          <a class="text-decoration-none" :href="config.public.appDownloadUrl"
             >⬇️ Download and install</a
           >
           the httpSMS Android app on your phone and set you encryption key under
