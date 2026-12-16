@@ -733,24 +733,30 @@ onBeforeUnmount(() => {
   padding-top: 50px;
   max-height: calc(100vh - 170px);
   position: absolute;
-  width: calc(100vw - 8px);
+  // Fill the space next to the thread list drawer: Vuetify puts the drawer
+  // width in --v-layout-left (and --v-layout-right) on VMain.
+  width: calc(
+    100vw - var(--v-layout-left, 0px) - var(--v-layout-right, 0px) - 8px
+  );
   bottom: 94px;
 }
 
-@media (min-width: 960px) {
+// Never grow wider than the VContainer the messages sit in (these are the
+// Vuetify 4 container widths), or they spill off the right edge of the screen.
+@media (min-width: 840px) {
   .messages-body {
-    max-width: 900px;
+    max-width: 700px;
   }
 }
-@media (min-width: 1280px) {
+@media (min-width: 1145px) {
   .messages-body {
-    max-width: 1185px;
+    max-width: 1000px;
   }
 }
 
 @media (min-width: 1545px) {
   .messages-body {
-    max-width: 1280px;
+    max-width: 1400px;
   }
 }
 
